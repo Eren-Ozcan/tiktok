@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4697683b81ef00b42af8ca4c3eb9c6da, type: 3}
+  m_Name: Teams
+  m_EditorClassIdentifier: MaviKirmizi.Game::MaviKirmizi.Theme
+  title: "Sar\u0131-Lacivert - Sar\u0131-K\u0131rm\u0131z\u0131"
+  bottom:
+    name: "Sar\u0131-Lacivert"
+    color: {r: 0.13333334, g: 0.22745098, b: 0.61960787, a: 1}
+    words:
+    - lacivert
+    soldier:
+      name: Taraftar
+      picture: {fileID: 21300000, guid: da1126db86a1f2d4cb12e3bdb9a25d84, type: 3}
+    archer:
+      name: Megafoncu
+      picture: {fileID: 21300000, guid: 0ec2f164e5672d443aedb2aec8a7e3f0, type: 3}
+    knight:
+      name: Davulcu
+      picture: {fileID: 21300000, guid: 9977a54ecbf001a4e871af346f67bfd7, type: 3}
+    giant:
+      name: "Dev Bayrak\xE7\u0131"
+      picture: {fileID: 21300000, guid: 880f8eedb14f7bf4f803b8c7b375e19b, type: 3}
+    guard: {fileID: 21300000, guid: 0848712cda2b0034890caa0729f4465c, type: 3}
+    castle: {fileID: 21300000, guid: 6a04386e5349278419cf354c5fee4bc8, type: 3}
+  top:
+    name: "Sar\u0131-K\u0131rm\u0131z\u0131"
+    color: {r: 0.8980392, g: 0.15686275, b: 0.1764706, a: 1}
+    words:
+    - "k\u0131rm\u0131z\u0131"
+    soldier:
+      name: Taraftar
+      picture: {fileID: 21300000, guid: 62b6bb4ffbb92074089ef313792313a4, type: 3}
+    archer:
+      name: Megafoncu
+      picture: {fileID: 21300000, guid: 4b662ec3f50de1148ae7a4fd84e7fb97, type: 3}
+    knight:
+      name: Davulcu
+      picture: {fileID: 21300000, guid: 01e6f076ae29ebc4a8819d5b3019ff06, type: 3}
+    giant:
+      name: "Dev Bayrak\xE7\u0131"
+      picture: {fileID: 21300000, guid: 02583f8b2522ea042aad3e736fdfc76a, type: 3}
+    guard: {fileID: 21300000, guid: 67375475be2f6404fbeac77a5c6e8e77, type: 3}
+    castle: {fileID: 21300000, guid: 4c8a353e732006a43bcca6d8162cf327, type: 3}
+  background: {fileID: 21300000, guid: cc9575a776c55c048a29d5628ffec984, type: 3}
+  notice: 

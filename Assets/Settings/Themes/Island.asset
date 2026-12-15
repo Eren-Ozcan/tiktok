@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4697683b81ef00b42af8ca4c3eb9c6da, type: 3}
+  m_Name: Island
+  m_EditorClassIdentifier: MaviKirmizi.Game::MaviKirmizi.Theme
+  title: "\xDCnl\xFCler - G\xF6n\xFCll\xFCler"
+  bottom:
+    name: "\xDCnl\xFCler"
+    color: {r: 1, g: 0.45490196, b: 0.078431375, a: 1}
+    words:
+    - "\xFCnl\xFCler"
+    soldier:
+      name: "Me\u015Faleli"
+      picture: {fileID: 21300000, guid: 87634f9f71fdb7f44b88c0bf26d46e25, type: 3}
+    archer:
+      name: "M\u0131zrak\xE7\u0131"
+      picture: {fileID: 21300000, guid: ebdbf06801b0dac4e94a925800263bbc, type: 3}
+    knight:
+      name: Sal
+      picture: {fileID: 21300000, guid: 877304d995ca41845857abf5f44d0128, type: 3}
+    giant:
+      name: Goril
+      picture: {fileID: 21300000, guid: d7437fa66a9118644987e792b0959c1b, type: 3}
+    guard: {fileID: 21300000, guid: a1c3d438231281b40867da2026afb052, type: 3}
+    castle: {fileID: 21300000, guid: a0727c647ac509c4b8a4c9fe1b8114a9, type: 3}
+  top:
+    name: "G\xF6n\xFCll\xFCler"
+    color: {r: 0.41568628, g: 0.18431373, b: 0.76862746, a: 1}
+    words:
+    - "g\xF6n\xFCll\xFCler"
+    soldier:
+      name: "Me\u015Faleli"
+      picture: {fileID: 21300000, guid: 45656dfc7d445d5418f6a83d5ce6940c, type: 3}
+    archer:
+      name: "M\u0131zrak\xE7\u0131"
+      picture: {fileID: 21300000, guid: 6b3a6eb5b327e6e4583be2997dac59d3, type: 3}
+    knight:
+      name: Sal
+      picture: {fileID: 21300000, guid: a29447ebeae423646a331ee9d6e73bc9, type: 3}
+    giant:
+      name: Goril
+      picture: {fileID: 21300000, guid: 1356839c2e4e7f44eadf2f814f3d5c2a, type: 3}
+    guard: {fileID: 21300000, guid: 4645251c419646c478b57e42e79f8eeb, type: 3}
+    castle: {fileID: 21300000, guid: 498d9bb43d5fb804291a6fbabf838c5a, type: 3}
+  background: {fileID: 21300000, guid: f921ebf81824d28499aca7ccdc16486b, type: 3}
+  notice: 

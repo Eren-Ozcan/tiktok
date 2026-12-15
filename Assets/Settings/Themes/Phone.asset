@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4697683b81ef00b42af8ca4c3eb9c6da, type: 3}
+  m_Name: Phone
+  m_EditorClassIdentifier: MaviKirmizi.Game::MaviKirmizi.Theme
+  title: iPhone'cular - Androidciler
+  bottom:
+    name: iPhone'cular
+    color: {r: 0.3529412, g: 0.20784314, b: 0.8784314, a: 1}
+    words:
+    - ayfon
+    - iphone
+    soldier:
+      name: "\u015Earj Kablosu"
+      picture: {fileID: 21300000, guid: fa92fc5702ac1c14c97518e16b2545ef, type: 3}
+    archer:
+      name: "Kulakl\u0131k"
+      picture: {fileID: 21300000, guid: f2e1e6f75a7b9c24186f9dce3a6fd741, type: 3}
+    knight:
+      name: Powerbank
+      picture: {fileID: 21300000, guid: c9fe27be964342d4889b9bc4a8273596, type: 3}
+    giant:
+      name: "Tu\u015Flu Telefon"
+      picture: {fileID: 21300000, guid: 5d5a83c66635a304f95ece0b3172acc7, type: 3}
+    guard: {fileID: 21300000, guid: 70a853c50a2d4cf41ba4ae4d0f4ff600, type: 3}
+    castle: {fileID: 21300000, guid: 4776759aea8732a408eb4bc6beb0a423, type: 3}
+  top:
+    name: Androidciler
+    color: {r: 0.30980393, g: 0.7882353, b: 0.18431373, a: 1}
+    words:
+    - android
+    soldier:
+      name: "\u015Earj Kablosu"
+      picture: {fileID: 21300000, guid: e7f01b05f6d14d247867783a8e137c4a, type: 3}
+    archer:
+      name: "Kulakl\u0131k"
+      picture: {fileID: 21300000, guid: d5b4f9fe16a114a43a8b1741f43c1aac, type: 3}
+    knight:
+      name: Powerbank
+      picture: {fileID: 21300000, guid: 7c39f37fe84f7754980e537ecdc1072b, type: 3}
+    giant:
+      name: "Tu\u015Flu Telefon"
+      picture: {fileID: 21300000, guid: f90f1311357c14647a7d60136c1585d7, type: 3}
+    guard: {fileID: 21300000, guid: 9ecb619b7970176449cb7141a633b134, type: 3}
+    castle: {fileID: 21300000, guid: 05e6b7b17e573e048887b3fabdd00587, type: 3}
+  background: {fileID: 21300000, guid: 797d8b60c170a13489b952b73c546f93, type: 3}
+  notice: 

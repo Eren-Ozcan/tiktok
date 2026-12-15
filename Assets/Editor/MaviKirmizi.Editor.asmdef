@@ -1,0 +1,1 @@
+{ "name": "MaviKirmizi.Editor", "rootNamespace": "MaviKirmizi.EditorTools", "references": ["MaviKirmizi.Core", "MaviKirmizi.Game"], "includePlatforms": ["Editor"] }

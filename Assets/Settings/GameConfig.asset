@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acb5436e31787146ac6206b1fffd0a1, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: MaviKirmizi.Game::MaviKirmizi.GameConfig
+  rules:
+    castleHealth: 7500
+    roundSeconds: 240
+    intermissionSeconds: 8
+    healthPerLike: 0.2
+    maxUnitsPerTeam: 120
+    maxSpawnsPerTick: 2
+    aggroRange: 320
+    soldier:
+      minCoins: 1
+      health: 50
+      damage: 9
+      speed: 100
+      range: 36
+      attackInterval: 0.7
+      radius: 21
+      splashRadius: 0
+      splashDamageFactor: 0
+    archer:
+      minCoins: 5
+      health: 60
+      damage: 16
+      speed: 75
+      range: 260
+      attackInterval: 1
+      radius: 23
+      splashRadius: 0
+      splashDamageFactor: 0
+    knight:
+      minCoins: 20
+      health: 220
+      damage: 26
+      speed: 85
+      range: 50
+      attackInterval: 0.8
+      radius: 34
+      splashRadius: 0
+      splashDamageFactor: 0
+    giant:
+      minCoins: 100
+      health: 900
+      damage: 60
+      speed: 45
+      range: 80
+      attackInterval: 1.1
+      radius: 62
+      splashRadius: 110
+      splashDamageFactor: 0.5
+    guard:
+      minCoins: 0
+      health: 35
+      damage: 6
+      speed: 90
+      range: 36
+      attackInterval: 0.8
+      radius: 18
+      splashRadius: 0
+      splashDamageFactor: 0
+    guardWaveSeconds: 5
+    guardsPerWave: 3
+    maxGuardsPerTeam: 9
+    guardsGoneAtViewers: 12
+    viewerActiveSeconds: 90
+    underdogPower: 0.6
+    underdogMaxBoost: 2
+    underdogSmoothing: 0.5
+    lastStandShare: 0.5
+    lastStandRange: 420
+    lastStandInterval: 0.5
+    lastStandShareHitMin: 0.2
+    lastStandShareHitMax: 0.6
+    lastStandDamage: 12
+  themes:
+  - {fileID: 11400000, guid: a6a02f979e91019448918e5eb2855921, type: 2}
+  - {fileID: 11400000, guid: aefeb2f371627f042bb47a8a1a101e90, type: 2}
+  - {fileID: 11400000, guid: c36f05ab8ad324f4fab5d4aaaec39994, type: 2}
+  - {fileID: 11400000, guid: 1b217cda4cfd48040b9040d8cd7067c7, type: 2}
+  - {fileID: 11400000, guid: 2ed7beba91cd87244b70e901769535e5, type: 2}
+  - {fileID: 11400000, guid: 7690b06971b30a44899c913ad626d87d, type: 2}
+  nameStyle: 2
+  spriteMaterial: {fileID: 2100000, guid: eae8812ad7d4ae54cbab46fc04d6184f, type: 2}

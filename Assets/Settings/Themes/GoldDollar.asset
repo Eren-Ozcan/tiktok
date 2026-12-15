@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4697683b81ef00b42af8ca4c3eb9c6da, type: 3}
+  m_Name: GoldDollar
+  m_EditorClassIdentifier: MaviKirmizi.Game::MaviKirmizi.Theme
+  title: "Alt\u0131n - Dolar"
+  bottom:
+    name: "Alt\u0131n"
+    color: {r: 1, g: 0.7254902, b: 0.078431375, a: 1}
+    words:
+    - "alt\u0131n"
+    soldier:
+      name: Gram
+      picture: {fileID: 21300000, guid: c4cdf30b055f3924998af8df5c5201d7, type: 3}
+    archer:
+      name: "\xC7eyrek"
+      picture: {fileID: 21300000, guid: 73eb4ce2c3e1dd040870084e223dcf4f, type: 3}
+    knight:
+      name: "Yar\u0131m"
+      picture: {fileID: 21300000, guid: 3dca3c710f5ea7f49bcb26a02d425202, type: 3}
+    giant:
+      name: "K\xFCl\xE7e"
+      picture: {fileID: 21300000, guid: e9609f911cee0ac4c8ae20cb0096f7ec, type: 3}
+    guard: {fileID: 21300000, guid: 7ea960de93a9766408b506eadfce8ed1, type: 3}
+    castle: {fileID: 21300000, guid: 1b9c9bc3498c4d641ab5be766fbf5cad, type: 3}
+  top:
+    name: Dolar
+    color: {r: 0.078431375, g: 0.5019608, b: 0.24705882, a: 1}
+    words:
+    - dolar
+    soldier:
+      name: Banknot
+      picture: {fileID: 21300000, guid: c20d301871f2b5844846c8575112e374, type: 3}
+    archer:
+      name: Deste
+      picture: {fileID: 21300000, guid: 4d593e7108918ca42800cb247d8d5239, type: 3}
+    knight:
+      name: "Para \xC7antas\u0131"
+      picture: {fileID: 21300000, guid: 9d5ba2da609c7c648ad83f6df222dcc1, type: 3}
+    giant:
+      name: Kasa
+      picture: {fileID: 21300000, guid: 982deaeea7f15744fa9f11d35019b747, type: 3}
+    guard: {fileID: 21300000, guid: b9c97746dcfd56746ab39a9f4e9cf619, type: 3}
+    castle: {fileID: 21300000, guid: 9319b7f058a60d045b152844c3aea596, type: 3}
+  background: {fileID: 21300000, guid: 0565f12c82437cc4d82a5c9ef41b062f, type: 3}
+  notice: "Yat\u0131r\u0131m tavsiyesi de\u011Fildir"
