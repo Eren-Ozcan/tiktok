@@ -58,7 +58,7 @@ namespace MaviKirmizi
         private sealed class Group
         {
             public Unit Lead;
-            public int Count;
+            public int Units, Count; // Count: units the viewer sent, so a merged one counts as many
             public float SumX, Top;
             public bool Giant;
         }
@@ -150,7 +150,7 @@ namespace MaviKirmizi
                 rank = top ? 0 : big ? 1 : 2;
                 color = top ? Palette.Hex(0xffd84a) : big ? Color.white : new Color(1f, 1f, 1f, 0.85f);
             }
-            Place(u, Stage.Shorten(u.Owner, 12), size, rank, color, u.X, TopOf(u));
+            Place(u, Stage.Shorten(u.Owner, 12) + (u.Size > 1 ? " x" + u.Size : ""), size, rank, color, u.X, TopOf(u));
         }
 
         private void PlaceGroups()
@@ -170,13 +170,14 @@ namespace MaviKirmizi
                 {
                     home = _freeGroups.Count > 0 ? _freeGroups.Pop() : new Group();
                     home.Lead = u;
-                    home.Count = 0;
+                    home.Units = home.Count = 0;
                     home.SumX = 0f;
                     home.Top = float.MaxValue;
                     home.Giant = false;
                     list.Add(home);
                 }
-                home.Count++;
+                home.Units++;
+                home.Count += u.Size;
                 home.SumX += u.X;
                 home.Top = Mathf.Min(home.Top, TopOf(u));
                 home.Giant |= u.Kind == UnitKind.Giant;
@@ -185,11 +186,11 @@ namespace MaviKirmizi
                 foreach (Group g in list)
                 {
                     string name = Stage.Shorten(g.Lead.Owner, 12);
-                    Place(g.Lead, g.Count > 1 ? name + " x" + g.Count : name, g.Giant ? 34f : 26f, g.Giant ? 0 : 1, Color.white, g.SumX / g.Count, g.Top);
+                    Place(g.Lead, g.Count > 1 ? name + " x" + g.Count : name, g.Giant ? 34f : 26f, g.Giant ? 0 : 1, Color.white, g.SumX / g.Units, g.Top);
                 }
         }
 
-        private float TopOf(Unit u) => u.Y - Theme.Look(u.Team).TopOf(u.Kind, u.Stats.radius);
+        private float TopOf(Unit u) => u.Y - Theme.Look(u.Team).TopOf(u.Kind, u.Stats.radius) * UnitViews.Growth(u);
 
         private bool IsTopThree(string owner)
         {

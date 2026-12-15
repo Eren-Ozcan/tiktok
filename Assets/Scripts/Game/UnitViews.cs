@@ -15,6 +15,9 @@ namespace MaviKirmizi
             public float Scale, Hurt, LastHealth, LastLunge;
         }
 
+        /// <summary>A merged unit looks bigger: ten in one are about 1.6 times as large.</summary>
+        public static float Growth(Unit u) => u.Size > 1 ? Mathf.Pow(u.Size, 0.2f) : 1f;
+
         private const float PopSeconds = 0.28f;
         private static readonly Color HurtColor = new Color(1f, 0.45f, 0.4f);
 
@@ -105,7 +108,7 @@ namespace MaviKirmizi
             float r = u.Stats.radius;
             Sprite picture = Theme != null ? Theme.Look(u.Team).Picture(u.Kind) : null;
             v.Body.sprite = picture != null ? picture : SpriteFactory.Unit(u.Kind, u.Team, r);
-            v.Scale = (picture != null ? MaviKirmizi.Theme.SideLook.Scale(picture) * r : 1f);
+            v.Scale = (picture != null ? MaviKirmizi.Theme.SideLook.Scale(picture) * r : 1f) * Growth(u);
             // Pictures stand on their bottom edge, placeholders are drawn around the middle.
             v.Ground = picture != null ? MaviKirmizi.Theme.Feet * r : 0f;
             v.Walk = v.Hurt = v.LastLunge = 0f;
@@ -113,7 +116,7 @@ namespace MaviKirmizi
             v.LastX = u.X;
             v.LastY = u.Y;
             v.Shadow.transform.localPosition = new Vector3(0f, -r * 0.85f / Stage.PixelsPerUnit, 0f);
-            v.Shadow.transform.localScale = Vector3.one * (2.1f * r / Stage.PixelsPerUnit);
+            v.Shadow.transform.localScale = Vector3.one * (2.1f * r * Growth(u) / Stage.PixelsPerUnit);
             v.BarBack.transform.localPosition = new Vector3(0f, -(r + 8f) / Stage.PixelsPerUnit, 0f);
             v.BarBack.transform.localScale = new Vector3(2f * r / Stage.PixelsPerUnit, 0.07f, 1f);
             v.Root.SetActive(true);

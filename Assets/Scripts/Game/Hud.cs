@@ -46,7 +46,7 @@ namespace MaviKirmizi
         // Entrance of a giant.
         private const float EntranceSeconds = 1.8f;
         private const int MaxEntrances = 4;
-        private readonly Queue<(string Owner, Team Team)> _entrances = new Queue<(string, Team)>(); // units are reused after they fall
+        private readonly Queue<(string Owner, Team Team, int Size)> _entrances = new Queue<(string, Team, int)>(); // units are reused after they fall
         private readonly GameObject _entrance;
         private readonly SpriteRenderer _entrancePlate;
         private readonly TextMeshPro _entranceName, _entranceUnit;
@@ -247,7 +247,7 @@ namespace MaviKirmizi
             _effects.Ring(u.X, u.Y, 130f, Palette.Light(u.Team));
             _effects.Burst(u.X, u.Y, 14, 30f, 480f, Palette.Of(u.Team));
             // The name already stands above the unit, so a long line of giants does not have to wait for its banners.
-            if (_entrances.Count < MaxEntrances) _entrances.Enqueue((u.Owner, u.Team));
+            if (_entrances.Count < MaxEntrances) _entrances.Enqueue((u.Owner, u.Team, u.Size));
         }
 
         // The biggest gift gets its moment: a plate with the viewer's name slides in.
@@ -259,11 +259,11 @@ namespace MaviKirmizi
                 bool show = _entrances.Count > 0 && !_match.InIntermission;
                 if (_entrance.activeSelf != show) _entrance.SetActive(show);
                 if (!show) return;
-                (string Owner, Team Team) u = _entrances.Dequeue();
+                (string Owner, Team Team, int Size) u = _entrances.Dequeue();
                 _entranceAge = 0f;
                 _entrancePlate.color = Color.Lerp(Palette.Of(u.Team), Color.black, 0.22f);
                 Fit(_entranceName, Stage.Shorten(u.Owner, 20), 60, 840);
-                Fit(_entranceUnit, _match.Sides[u.Team].UnitName(UnitKind.Giant) + " savaşa katıldı!", 40, 840);
+                Fit(_entranceUnit, _match.Sides[u.Team].UnitName(UnitKind.Giant) + (u.Size > 1 ? " x" + u.Size : "") + " savaşa katıldı!", 40, 840);
             }
             float into = Mathf.Clamp01(_entranceAge / 0.22f), outOf = Mathf.Clamp01((EntranceSeconds - _entranceAge) / 0.18f);
             _entrance.transform.localScale = new Vector3(1f, into * outOf, 1f) * (1f + 0.15f * (1f - into));
