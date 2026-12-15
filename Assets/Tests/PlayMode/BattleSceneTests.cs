@@ -1,0 +1,232 @@
+using System.Collections;
+using System.IO;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace MaviKirmizi.Tests
+{
+    public class BattleSceneTests
+    {
+        private BattleRunner _runner;
+
+        [UnitySetUp]
+        public IEnumerator Load()
+        {
+            yield return SceneManager.LoadSceneAsync("Battle");
+            _runner = Object.FindFirstObjectByType<BattleRunner>();
+            Assert.IsNotNull(_runner);
+        }
+
+        // The test runner fails this by itself if anything logs an error or an exception.
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TenRoundsWithFakeViewers()
+        {
+            int ended = 0;
+            _runner.Match.RoundEnded += _ => ended++;
+            _runner.Fake.AudienceOn = true;
+            _runner.Speed = 40f;
+            float deadline = Time.realtimeSinceStartup + 240f;
+            while (ended < 10 && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                Assert.AreEqual(_runner.Match.Battle.Units.Count, _runner.VisibleUnits);
+            }
+            Assert.AreEqual(10, ended);
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator TakePictures()
+        {
+            yield return Wait(4f);
+            yield return Capture("1-quiet-guards");
+
+            foreach (string side in new[] { "mavi", "kırmızı" })
+            {
+                string id = "u_" + side;
+                _runner.Fake.Push(LiveEvent.Chat(id, side == "mavi" ? "Çağrı Işık" : "Şükrü ĞÜİ", side));
+                _runner.Fake.Push(LiveEvent.Gift(id, side == "mavi" ? "Çağrı Işık" : "Şükrü ĞÜİ", "5 jeton", 5, 3));
+                _runner.Fake.Push(LiveEvent.Gift(id + 2, "<b>민준😀", "20 jeton", 20, 2));
+                _runner.Fake.Push(LiveEvent.Gift(id + 3, "çok uzun bir takma ad", "Dev", 100, 1));
+            }
+            yield return Wait(6f);
+            yield return Capture("2-all-units");
+
+            _runner.Fake.AudienceOn = true;
+            yield return Wait(9f);
+            yield return Capture("3-crowd");
+
+            _runner.Speed = 10f;
+            float deadline = Time.realtimeSinceStartup + 60f;
+            while (!_runner.Match.InIntermission && !InStand() && Time.realtimeSinceStartup < deadline) yield return null;
+            if (InStand())
+            {
+                yield return Wait(3f);
+                yield return Capture("5-last-stand");
+                _runner.Speed = 10f;
+            }
+            while (!_runner.Match.InIntermission && Time.realtimeSinceStartup < deadline) yield return null;
+            _runner.Speed = 1f;
+            yield return null;
+            Assert.IsTrue(_runner.Match.InIntermission);
+            yield return Capture("4-result");
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator ThemeWaitsForTheEndOfTheRound()
+        {
+            Theme first = _runner.Theme, history = null;
+            foreach (Theme t in _runner.Themes) if (t.title == "Osmanlı - Selçuklu") history = t;
+            _runner.Fake.Push(LiveEvent.Chat("a", "Ayşe", "mavi"));
+            _runner.Fake.Push(LiveEvent.Gift("a", "Ayşe", "Gül", 1, 100));
+            yield return Wait(1f);
+            _runner.SelectTheme(history);
+            Assert.AreSame(first, _runner.Theme, "the theme changed in the middle of a round");
+            Assert.AreSame(history, _runner.PendingTheme);
+
+            _runner.Speed = 40f;
+            float deadline = Time.realtimeSinceStartup + 60f;
+            while (!_runner.Match.InIntermission && Time.realtimeSinceStartup < deadline) yield return null;
+            _runner.Speed = 0f;
+            yield return null;
+            Assert.AreSame(history, _runner.Theme);
+            Assert.IsNull(_runner.PendingTheme);
+            Assert.IsFalse(_runner.Match.TryGetTeam("a", out _));
+            yield return Capture("theme-history-break");
+
+            _runner.Speed = 40f;
+            while (_runner.Match.InIntermission && Time.realtimeSinceStartup < deadline) yield return null;
+            string[] units = { "Gül", "5 jeton", "20 jeton", "100 jeton" };
+            int[] coins = { 1, 5, 20, 100 };
+            foreach (string side in new[] { "SELCUKLU", "osmanlı" })
+                for (int i = 0; i < 4; i++)
+                {
+                    _runner.Fake.Push(LiveEvent.Chat(side + i, side + i, side));
+                    _runner.Fake.Push(LiveEvent.Gift(side + i, side + i, units[i], coins[i], 2));
+                }
+            yield return Wait(6f);
+            yield return Capture("theme-history");
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator EveryThemeInPictures()
+        {
+            string[] viewers = { "Ayşe", "mehmet_34", "Zeynep K.", "burak61" };
+            int[] coins = { 1, 5, 20, 100 };
+            foreach (Theme theme in _runner.Themes)
+            {
+                yield return SceneManager.LoadSceneAsync("Battle");
+                _runner = Object.FindFirstObjectByType<BattleRunner>();
+                // The first round has not started yet, so end it to change the theme at once.
+                var castles = (float[])typeof(Battle).GetField("_castle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(_runner.Match.Battle);
+                castles[(int)Team.Red] = 0f;
+                _runner.Speed = 1f;
+                while (!_runner.Match.InIntermission) yield return null;
+                _runner.SelectTheme(theme);
+                _runner.Speed = 40f;
+                while (_runner.Match.InIntermission) yield return null;
+                foreach (Theme.SideLook side in new[] { theme.bottom, theme.top })
+                    for (int i = 0; i < 4; i++)
+                    {
+                        string id = side.name + i, name = side == theme.top ? viewers[3 - i] + "_2" : viewers[i];
+                        _runner.Fake.Push(LiveEvent.Chat(id, name, side.words[0]));
+                        _runner.Fake.Push(LiveEvent.Gift(id, name, "Hediye", coins[i], i == 3 ? 1 : 4));
+                    }
+                yield return Wait(1f);
+                yield return Capture("theme-" + theme.name + "-start");
+                yield return Wait(5f);
+                yield return Capture("theme-" + theme.name);
+            }
+        }
+
+        // The same frozen moment drawn with each name style, for the user to choose from.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator CompareNameStyles()
+        {
+            string[] nicknames = { "Ayşe", "mehmet_34", "Zeynep K.", "ali.can", "Elifnur", "burak61", "Deniz", "Kralex", "nisa💙", "Hüseyin Abi", "gamzeli", "Efe", "Sude Naz", "yusuf.ff", "Mert" };
+            _runner.Fake.AudienceOn = false;
+            var random = new System.Random(4);
+            for (int i = 0; i < 40; i++)
+            {
+                string id = "n" + i, name = i < nicknames.Length ? nicknames[i] : nicknames[i % nicknames.Length] + i;
+                _runner.Fake.Push(LiveEvent.Chat(id, name, i % 2 == 0 ? "mavi" : "kırmızı"));
+            }
+            for (int step = 0; step < 30; step++)
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    int i = random.Next(40), roll = random.Next(100);
+                    string id = "n" + i, name = i < nicknames.Length ? nicknames[i] : nicknames[i % nicknames.Length] + i;
+                    _runner.Fake.Push(roll < 60 ? LiveEvent.Gift(id, name, "Gül", 1, 1 + random.Next(5))
+                        : roll < 82 ? LiveEvent.Gift(id, name, "5 jeton", 5, 1)
+                        : LiveEvent.Gift(id, name, roll < 96 ? "20 jeton" : "100 jeton", roll < 96 ? 20 : 100, 1));
+                }
+                yield return Wait(1f);
+            }
+            yield return CaptureStyles("names-crowd");
+
+            for (int i = 0; i < 40; i++)
+                _runner.Fake.Push(LiveEvent.Gift("n" + i, i < nicknames.Length ? nicknames[i] : nicknames[i % nicknames.Length] + i, "Gül", 1, 5));
+            yield return Wait(5f);
+            yield return CaptureStyles("names-packed");
+
+            for (int i = 0; i < 40; i++)
+                _runner.Fake.Push(LiveEvent.Gift("n" + i, i < nicknames.Length ? nicknames[i] : nicknames[i % nicknames.Length] + i, "Gül", 1, 20));
+            for (int i = 0; i < 20 && _runner.Match.Battle.Units.Count < 230; i++) yield return Wait(1f);
+            yield return CaptureStyles("names-full");
+        }
+
+        private IEnumerator CaptureStyles(string prefix)
+        {
+            _runner.Speed = 0f;
+            yield return null;
+            Debug.Log($"{prefix}: {_runner.Match.Battle.Units.Count} units");
+            foreach (NameStyle style in System.Enum.GetValues(typeof(NameStyle)))
+            {
+                _runner.Names.Style = style;
+                yield return null;
+                yield return null;
+                Debug.Log($"{prefix} {style}: {_runner.Names.Count} labels, {_runner.Names.Overlapping} overlapping");
+                yield return Capture(prefix + "-" + (int)style + "-" + style);
+            }
+            _runner.Names.Style = NameStyle.Grouped;
+            _runner.Speed = 1f;
+        }
+
+        private bool InStand() => _runner.Match.Battle.InLastStand(Team.Blue) || _runner.Match.Battle.InLastStand(Team.Red);
+
+        private IEnumerator Wait(float gameSeconds)
+        {
+            _runner.Speed = 4f;
+            float end = _runner.Match.Battle.TimeLeft - gameSeconds;
+            while (_runner.Match.Battle.TimeLeft > end && !_runner.Match.InIntermission) yield return null;
+            _runner.Speed = 1f;
+            yield return null;
+        }
+
+        // In batch mode the camera draws only here. The first frame after a gap misses fallback-font glyphs
+        // (measured: 40 of 40 consecutive frames are complete), so draw one frame to warm up.
+        private static IEnumerator Capture(string name)
+        {
+            Camera camera = Camera.main;
+            var target = new RenderTexture(1080, 1920, 24);
+            RenderTexture old = RenderTexture.active;
+            camera.targetTexture = target;
+            camera.orthographicSize = 9.6f;
+            camera.Render();
+            yield return null;
+            camera.Render();
+            RenderTexture.active = target;
+            var image = new Texture2D(1080, 1920, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, 1080, 1920), 0, 0);
+            image.Apply();
+            camera.targetTexture = null;
+            RenderTexture.active = old;
+            Directory.CreateDirectory("Screenshots");
+            File.WriteAllBytes("Screenshots/" + name + ".png", image.EncodeToPNG());
+            Object.Destroy(image);
+            target.Release();
+        }
+    }
+}
