@@ -1,0 +1,48 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/Screenshots/
+/TestResults/
+*.csproj
+!/Tools/*/*.csproj
+*.sln
+*.slnx
+.vs/
+.vscode/
+.idea/
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+crashlytics-build.properties
+InitTestScene*.unity*
+
+# Raw stream logs hold viewer names
+/StreamLogs/
+
+# Store and marketing images never enter this repository
+docs/store-assets-originals/
+
+# Keys
+*.keystore
+*.jks
+key.properties
+google-services.json
+*.pass
+
+# Balance simulator output
+/Tools/BalanceSim/bin/
+/Tools/BalanceSim/obj/
+/Tools/LoadTest/bin/
+/Tools/LoadTest/obj/
+__pycache__/
