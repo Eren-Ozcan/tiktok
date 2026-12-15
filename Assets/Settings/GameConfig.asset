@@ -19,6 +19,8 @@ MonoBehaviour:
     healthPerLike: 0.2
     maxUnitsPerTeam: 120
     maxSpawnsPerTick: 2
+    mergeAboveWaiting: 120
+    mergeLimit: 10
     aggroRange: 320
     soldier:
       minCoins: 1

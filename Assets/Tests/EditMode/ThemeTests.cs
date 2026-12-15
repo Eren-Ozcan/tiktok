@@ -92,6 +92,54 @@ namespace MaviKirmizi.Tests
 
         // Counts and order are kept up to date in small steps, so compare them with a full recount.
         [Test]
+        public void ALongLineComesOutMergedWithNothingLost()
+        {
+            var rules = QuietRules();
+            rules.maxUnitsPerTeam = 5;
+            rules.mergeAboveWaiting = 20;
+            rules.mergeLimit = 10;
+            var m = new Match(rules, 1);
+            m.Handle(LiveEvent.Chat("a", "A", "mavi"));
+            m.Handle(LiveEvent.Chat("b", "B", "mavi"));
+            m.Step(1f / 60f); // the two free soldiers
+            for (int i = 0; i < 30; i++) m.Handle(LiveEvent.Gift("a", "A", "Gül", 1, 1));
+            m.Handle(LiveEvent.Gift("b", "B", "Gül", 1, 3));
+
+            var sizes = new Dictionary<string, List<int>> { ["A"] = new List<int>(), ["B"] = new List<int>() };
+            m.Battle.Spawned += u =>
+            {
+                if (u.Owner == null) return;
+                sizes[u.Owner].Add(u.Size);
+                Assert.AreEqual(rules.soldier.health * u.Size * m.Battle.Boost(u.Team), u.MaxHealth, 0.01f);
+                Assert.AreEqual(rules.soldier.damage * u.Size * m.Battle.Boost(u.Team), u.Damage, 0.01f);
+            };
+            // Nobody fights, so make room by removing the blue units.
+            for (int i = 0; i < 60 && m.Waiting(Team.Blue) > 0; i++)
+            {
+                m.Step(1f / 60f);
+                if (!m.Battle.HasRoom(Team.Blue)) foreach (Unit u in m.Battle.Units) u.Health = 0f;
+            }
+            Assert.AreEqual(0, m.Waiting(Team.Blue));
+            Assert.AreEqual(30, sizes["A"].Sum());
+            Assert.AreEqual(3, sizes["B"].Sum());
+            Assert.AreEqual(10, sizes["A"].Max());
+            Assert.IsFalse(m.IsMerging(Team.Blue));
+        }
+
+        [Test]
+        public void AShortLineNeverMerges()
+        {
+            var rules = QuietRules();
+            rules.maxUnitsPerTeam = 5;
+            var m = new Match(rules, 1);
+            m.Handle(LiveEvent.Chat("a", "A", "mavi"));
+            m.Handle(LiveEvent.Gift("a", "A", "Gül", 1, 100));
+            m.Battle.Spawned += u => Assert.AreEqual(1, u.Size);
+            for (int i = 0; i < 120; i++) m.Step(1f / 60f);
+            Assert.IsFalse(m.IsMerging(Team.Blue));
+        }
+
+        [Test]
         public void RankingAndQueueStayRightUnderLoad()
         {
             var m = new Match(new GameRules(), 3);
@@ -99,7 +147,7 @@ namespace MaviKirmizi.Tests
             var coins = new Dictionary<string, long>();
             m.RoundEnded += _ => coins.Clear();
             int sent = 0, spawned = 0;
-            m.Battle.Spawned += u => { if (u.Owner != null) spawned++; };
+            m.Battle.Spawned += u => { if (u.Owner != null) spawned += u.Size; };
             for (int tick = 0; tick < 60 * 60 && !m.InIntermission; tick++)
             {
                 for (int i = 0; i < 5; i++)

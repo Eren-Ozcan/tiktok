@@ -26,7 +26,7 @@ namespace MaviKirmizi
         private struct Order
         {
             public UnitKind Kind;
-            public string Owner;
+            public string UserId, Owner;
             public int Count;
             public bool Paid;
         }
@@ -38,6 +38,8 @@ namespace MaviKirmizi
         private readonly List<Contributor> _ranking = new List<Contributor>();
         private readonly LinkedList<Order>[] _orders = { new LinkedList<Order>(), new LinkedList<Order>() };
         private readonly int[,] _waiting = new int[Teams.Count, (int)UnitKind.Giant + 1]; // units in _orders by kind, asked for every frame
+        // While a side merges: the one waiting order of each viewer and kind. Null otherwise.
+        private readonly Dictionary<(string, UnitKind), LinkedListNode<Order>>[] _merging = new Dictionary<(string, UnitKind), LinkedListNode<Order>>[Teams.Count];
         private readonly int[] _wins = new int[Teams.Count];
         private double _clock;
         private float _guardTimer;
@@ -75,6 +77,9 @@ namespace MaviKirmizi
             for (int kind = 0; kind < _waiting.GetLength(1); kind++) sum += _waiting[(int)team, kind];
             return sum;
         }
+
+        /// <summary>True while waiting units of one viewer come out as one.</summary>
+        public bool IsMerging(Team team) => _merging[(int)team] != null;
 
         public bool TryGetTeam(string userId, out Team team)
         {
@@ -168,7 +173,7 @@ namespace MaviKirmizi
                 viewer.Team = WeakerSide();
             }
             UnitKind kind = _rules.KindForCoins(coins);
-            Enqueue(viewer.Team, new Order { Kind = kind, Owner = viewer.Name, Count = count, Paid = true });
+            Enqueue(viewer.Team, new Order { Kind = kind, UserId = userId, Owner = viewer.Name, Count = count, Paid = true });
 
             if (InIntermission && !_rankingIsForNextRound) ClearRanking();
             if (!_contributors.TryGetValue(userId, out Contributor c))
@@ -228,22 +233,65 @@ namespace MaviKirmizi
 
         private void Enqueue(Team team, Order order)
         {
-            _orders[(int)team].AddLast(order);
             _waiting[(int)team, (int)order.Kind] += order.Count;
+            LinkedListNode<Order> node = _orders[(int)team].AddLast(order);
+            if (_merging[(int)team] != null) Gather(team, node);
+        }
+
+        // A long line means minutes of waiting, so it moves faster while a viewer's units share one place on the stage.
+        private void UpdateMerging(Team team)
+        {
+            bool isLong = _rules.mergeAboveWaiting > 0 && Waiting(team) > _rules.mergeAboveWaiting;
+            if (!isLong)
+            {
+                _merging[(int)team] = null;
+                return;
+            }
+            if (_merging[(int)team] != null || Battle.HasRoom(team)) return;
+            _merging[(int)team] = new Dictionary<(string, UnitKind), LinkedListNode<Order>>();
+            for (LinkedListNode<Order> n = _orders[(int)team].First; n != null;)
+            {
+                LinkedListNode<Order> next = n.Next;
+                Gather(team, n);
+                n = next;
+            }
+        }
+
+        // Adds an order to the viewer's earlier one, which keeps its better place in the line.
+        private void Gather(Team team, LinkedListNode<Order> node)
+        {
+            Order order = node.Value;
+            if (!order.Paid) return;
+            var key = (order.UserId, order.Kind);
+            if (!_merging[(int)team].TryGetValue(key, out LinkedListNode<Order> first))
+            {
+                _merging[(int)team][key] = node;
+                return;
+            }
+            order.Count += first.Value.Count;
+            first.Value = order;
+            _orders[(int)team].Remove(node);
         }
 
         // One unit per order in turn, so a x500 gift does not hold back everyone who comes after it.
         private void SpawnOrders(Team team)
         {
+            UpdateMerging(team);
             LinkedList<Order> orders = _orders[(int)team];
             for (int i = 0; i < _rules.maxSpawnsPerTick && orders.Count > 0 && Battle.HasRoom(team); i++)
             {
                 LinkedListNode<Order> node = orders.First;
                 orders.RemoveFirst();
                 Order order = node.Value;
-                Battle.Spawn(order.Kind, team, order.Owner);
-                _waiting[(int)team, (int)order.Kind]--;
-                if (--order.Count <= 0) continue;
+                int size = IsMerging(team) ? Math.Max(1, Math.Min(order.Count, _rules.mergeLimit)) : 1;
+                Battle.Spawn(order.Kind, team, order.Owner, size);
+                _waiting[(int)team, (int)order.Kind] -= size;
+                order.Count -= size;
+                if (order.Count <= 0)
+                {
+                    if (order.Paid) _merging[(int)team]?.Remove((order.UserId, order.Kind));
+                    continue;
+                }
                 node.Value = order;
                 orders.AddLast(node);
             }

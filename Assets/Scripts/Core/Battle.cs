@@ -11,6 +11,8 @@ namespace MaviKirmizi
         public UnitStats Stats;
         /// <summary>Null for guards.</summary>
         public string Owner;
+        /// <summary>How many sent units came out as this one; their health and damage are added up.</summary>
+        public int Size;
         public float X, Y;
         public float Health, MaxHealth, Damage;
         public float Cooldown;
@@ -115,7 +117,7 @@ namespace MaviKirmizi
             _castle[(int)team] = Math.Min(_rules.castleHealth, _castle[(int)team] + amount);
         }
 
-        public Unit Spawn(UnitKind kind, Team team, string owner)
+        public Unit Spawn(UnitKind kind, Team team, string owner, int size = 1)
         {
             Unit u = _pool.Count > 0 ? _pool.Pop() : new Unit();
             u.Id = _nextId++;
@@ -123,11 +125,12 @@ namespace MaviKirmizi
             u.Kind = kind;
             u.Stats = _rules.Stats(kind);
             u.Owner = owner;
+            u.Size = size;
             u.X = 120f + (float)_random.NextDouble() * (Width - 240f);
             u.Y = CastleY(team) + Forward(team) * SpawnOffset;
             float boost = kind == UnitKind.Guard ? 1f : _boost[(int)team]; // guards stay equal on both sides
-            u.Health = u.MaxHealth = u.Stats.health * boost;
-            u.Damage = u.Stats.damage * boost;
+            u.Health = u.MaxHealth = u.Stats.health * boost * size;
+            u.Damage = u.Stats.damage * boost * size;
             u.Cooldown = (float)_random.NextDouble() * 0.4f;
             u.Lunge = 0f;
             u.Age = 0f;
@@ -225,7 +228,8 @@ namespace MaviKirmizi
             _arrows[(int)team] -= arrows; // the fraction waits for the next volley
             for (int i = 0; i < arrows && i < _targets.Count; i++)
             {
-                _targets[i].Health -= _rules.lastStandDamage;
+                // A merged unit loses the same share as its units would, so merging does not weaken the last stand.
+                _targets[i].Health -= _rules.lastStandDamage * _targets[i].Size;
                 ShotFired?.Invoke(new Shot { Team = team, FromCastle = true, FromX = Width * (i + 1) / (arrows + 1), FromY = wall, ToX = _targets[i].X, ToY = _targets[i].Y });
             }
         }

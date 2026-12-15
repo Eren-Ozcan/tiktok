@@ -39,6 +39,13 @@ namespace MaviKirmizi
         public int maxUnitsPerTeam = 120;
         /// <summary>Per team and per simulation tick, so a big gift pours out instead of popping in at once.</summary>
         public int maxSpawnsPerTick = 2;
+        /// <summary>
+        /// When a side is full and more units than this still wait, waiting units of one viewer and kind come out
+        /// as one unit with their health and damage added up. 0 turns it off.
+        /// </summary>
+        public int mergeAboveWaiting = 120;
+        /// <summary>At most this many units in one.</summary>
+        public int mergeLimit = 10;
         public float aggroRange = 320f;
 
         public UnitStats soldier = new UnitStats { minCoins = 1, health = 50, damage = 9, speed = 100, range = 36, attackInterval = 0.7f, radius = 21 };
