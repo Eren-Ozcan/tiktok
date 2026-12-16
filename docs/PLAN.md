@@ -85,8 +85,20 @@ Last updated: 2026-12-23 · Status: approved (2026-12-23)
 - Decision: units pop out, squash, flash when hit and break into shards; castles tremble, smoke below half health and burn below 35%; a gift that brings a giant shows a plate with the viewer's name for 1.8 seconds, at most 4 in line; score plates, confetti for the winner. Themes Teams, Island, Phone and GoldDollar with their own units, castles and grounds.
 - Consequences: rules and numbers did not change (identical simulation output before and after). Effects have a fixed upper limit, and a full pool skips new ones.
 
+### D-013 (2026-12-24) A long line comes out merged. Status: approved by the user
+- Context: at 200 events a second about 31,000 paid units waited after 10 minutes, so viewers did not see their unit (first pillar).
+- Decision: when a side is full and more than 120 of its units wait (`mergeAboveWaiting`), waiting units of one viewer and kind share one place in the line and come out as one unit of up to 10 (`mergeLimit`), with health and damage added up. It looks bigger, and the name shows "x10". Same kind only, so a giant stays a giant. Free soldiers never merge.
+- A castle arrow hits a merged unit as hard as it would hit all its units, so the last stand keeps its strength.
+- Consequences: normal streams are unchanged (identical simulation output; 500 viewers with 20 events a second never reach the limit). A limit above 10 brought nothing more in the simulation.
+
+| Scenario | Median wait before / after | p95 before / after | Longest queue before / after |
+|---|---|---|---|
+| 5,000 viewers, 200 events/s, 10 min | 174 / 100 s | 422 / 168 s | 31,352 / 13,474 |
+| 5,000 events in one tick, every 60 s | 100 / 25 s | 299 / 53 s | 10,888 / 2,966 |
+| 20,000 viewers, 1,000 events/s, 3 min | 84 / 79 s | 164 / 155 s | 77,567 / 73,403 |
+
 ## Open work
-- Gifts can arrive faster than the stage takes them. At 200 events a second about 31,000 units waited after 10 minutes; at 50 a second at most 1,300. Those viewers do not see their unit for a long time, which conflicts with the first pillar. Changing it is a rule change, so the user decides.
+- When thousands of different viewers send gifts at once, waits stay long even with merging (D-013), because each of them needs a place on the stage: median 100 s at 200 events a second. Not decided whether that needs more.
 - Guards look medieval in every theme.
 - Let the game raise its own process priority, because other programs on the streamer's PC cost more frames than the game does (see Measurements 2026-12-24). Not decided.
 - On a 1080p display Windows shrinks the 1080x1920 window to 1080x1080, so the stage is only 608x1080 there. Solve it with OBS in milestone 3, because it halves the size of the names.
