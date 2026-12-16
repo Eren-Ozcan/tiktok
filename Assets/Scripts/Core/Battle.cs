@@ -117,6 +117,9 @@ namespace MaviKirmizi
             _castle[(int)team] = Math.Min(_rules.castleHealth, _castle[(int)team] + amount);
         }
 
+        /// <summary>Ends the round at the next step, for the test panel.</summary>
+        public void GiveUp(Team team) => _castle[(int)team] = 0f;
+
         public Unit Spawn(UnitKind kind, Team team, string owner, int size = 1)
         {
             Unit u = _pool.Count > 0 ? _pool.Pop() : new Unit();
