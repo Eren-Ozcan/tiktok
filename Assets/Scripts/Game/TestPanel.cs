@@ -31,12 +31,14 @@ namespace MaviKirmizi
 
             float scale = Mathf.Max(0.5f, Screen.height / 1100f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            GUILayout.BeginArea(new Rect(8, 8, 210, 560), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(8, 8, 210, 620), GUI.skin.box);
             foreach (ILiveEventSource s in _runner.Sources) GUILayout.Label(s.Status);
             TeamButtons(Team.Blue);
             TeamButtons(Team.Red);
             GUILayout.Label("Test");
             if (GUILayout.Button(_runner.Fake.Status)) _runner.Fake.AudienceOn = !_runner.Fake.AudienceOn;
+            foreach (Team t in new[] { Team.Blue, Team.Red })
+                if (GUILayout.Button(_runner.Match.Sides[t].Name + " kazansın") && !_runner.Match.InIntermission) _runner.Match.Battle.GiveUp(Teams.Other(t));
             if (GUILayout.Button("Raundu yeniden başlat")) _runner.Match.RestartRound();
             GUILayout.Label("H: panel, M: tema menüsü");
             GUILayout.EndArea();

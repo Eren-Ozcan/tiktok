@@ -7,7 +7,8 @@ namespace MaviKirmizi
     public sealed class ThemeMenu : MonoBehaviour
     {
         private BattleRunner _runner;
-        private bool _visible;
+        private bool _visible, _askDraw;
+        private Vector2 _scroll;
 
         private void Awake() => _runner = GetComponent<BattleRunner>();
 
@@ -23,14 +24,16 @@ namespace MaviKirmizi
             float scale = Mathf.Max(0.5f, Screen.height / 1100f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             // Beside the test panel, which takes the left edge.
-            GUILayout.BeginArea(new Rect(226, 8, 300, 90 + _runner.Themes.Count * 40), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(226, 8, 300, 104 + (_runner.Themes.Count + _runner.Cups.Count) * 40 + (_runner.Cup != null ? 300 : 0)), GUI.skin.box);
             GUILayout.Label(!_runner.Started ? "Tema seç, savaş başlasın"
                 : _runner.PendingTheme != null ? "Raund bitince: " + _runner.PendingTheme.title
+                : _runner.PendingCup != null ? "Raund bitince: " + _runner.PendingCup.title
+                : _runner.Cup != null ? "Şu an: " + _runner.Cup.title
                 : "Şu anki tema: " + _runner.Theme.title);
             foreach (Theme theme in _runner.Themes)
             {
                 Color old = GUI.backgroundColor;
-                if (_runner.Started && theme == (_runner.PendingTheme != null ? _runner.PendingTheme : _runner.Theme)) GUI.backgroundColor = Color.green;
+                if (_runner.Started && _runner.PendingCup == null && theme == (_runner.PendingTheme != null ? _runner.PendingTheme : _runner.Theme)) GUI.backgroundColor = Color.green;
                 if (GUILayout.Button(theme.title, GUILayout.Height(34)))
                 {
                     _runner.SelectTheme(theme);
@@ -38,8 +41,39 @@ namespace MaviKirmizi
                 }
                 GUI.backgroundColor = old;
             }
+            foreach (Cup cup in _runner.Cups)
+            {
+                Color old = GUI.backgroundColor;
+                if (_runner.Started && _runner.PendingTheme == null && cup == (_runner.PendingCup != null ? _runner.PendingCup : _runner.Cup)) GUI.backgroundColor = Color.green;
+                if (GUILayout.Button(cup.title, GUILayout.Height(34)))
+                {
+                    _runner.SelectCup(cup);
+                    _visible = false;
+                }
+                GUI.backgroundColor = old;
+            }
+            if (_runner.Cup != null) Table();
             if (_runner.Started) GUILayout.Label("M: menüyü gizle / göster");
             GUILayout.EndArea();
+        }
+
+        private void Table()
+        {
+            Tournament t = _runner.Tournament;
+            GUILayout.Label($"{t.StageName}: {t.MatchInStage}. maç / {t.MatchesInStage}");
+            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(210));
+            foreach ((Pairing pair, int winner) in t.Stage())
+            {
+                string bottom = _runner.Cup.contestants[pair.Bottom].name, top = _runner.Cup.contestants[pair.Top].name;
+                GUILayout.Label(winner < 0 ? $"{bottom} - {top}" : $"{bottom} - {top}: {_runner.Cup.contestants[winner].name}");
+            }
+            GUILayout.EndScrollView();
+            // Asked twice, because the results so far are lost.
+            if (GUILayout.Button(_askDraw ? "Emin misin? Sonuçlar silinir" : "Yeni kura çek"))
+            {
+                if (_askDraw) _runner.DrawAgain();
+                _askDraw = !_askDraw;
+            }
         }
     }
 }

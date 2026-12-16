@@ -31,6 +31,13 @@ namespace MaviKirmizi
         public Theme Theme { get; private set; }
         /// <summary>Picked during a round; it starts when that round is over.</summary>
         public Theme PendingTheme { get; private set; }
+
+        public IReadOnlyList<Cup> Cups => config.cups;
+        /// <summary>The running tournament, or null.</summary>
+        public Cup Cup { get; private set; }
+        public Cup PendingCup { get; private set; }
+        public Tournament Tournament { get; private set; }
+        private Theme _matchTheme; // of the current tournament match, made while playing
         /// <summary>False until the streamer picks the first theme. Events wait meanwhile and are not lost.</summary>
         public bool Started { get; private set; }
 
@@ -56,9 +63,11 @@ namespace MaviKirmizi
             _units = new UnitViews(NewChild("Units"), config.spriteMaterial, Match.Battle, _effects);
             _names = new NameLabels(NewChild("Names"), config.spriteMaterial, Match, config.nameStyle);
             ApplyTheme(config.themes[0]);
-            Match.RoundEnded += _ =>
+            Match.RoundEnded += result =>
             {
-                if (PendingTheme != null) ApplyTheme(PendingTheme);
+                if (Cup != null) FinishMatch(result);
+                if (PendingTheme != null) LeaveCupFor(PendingTheme);
+                else if (PendingCup != null) StartCup(PendingCup);
             };
             gameObject.AddComponent<ThemeMenu>();
             // Tests and measurements have nobody to answer the menu.
@@ -71,16 +80,88 @@ namespace MaviKirmizi
             if (Started && !Match.InIntermission)
             {
                 PendingTheme = theme == Theme ? null : theme;
+                PendingCup = null;
                 return;
             }
-            if (theme != Theme) ApplyTheme(theme);
+            if (theme != Theme) LeaveCupFor(theme);
             Started = true;
+        }
+
+        /// <summary>Starts a tournament or continues the stored one, with the same timing as SelectTheme.</summary>
+        public void SelectCup(Cup cup)
+        {
+            if (Started && !Match.InIntermission)
+            {
+                PendingCup = cup == Cup ? null : cup;
+                PendingTheme = null;
+                return;
+            }
+            if (cup != Cup) StartCup(cup);
+            Started = true;
+        }
+
+        /// <summary>Forgets the results of the running tournament and draws again. The current round is dropped.</summary>
+        public void DrawAgain()
+        {
+            if (Cup == null) return;
+            Tournament = NewTournament(Cup);
+            if (!Match.InIntermission) Match.RestartRound();
+            ApplyMatchTheme();
+        }
+
+        private void LeaveCupFor(Theme theme)
+        {
+            Cup = null;
+            Tournament = null;
+            ApplyTheme(theme);
+        }
+
+        private void StartCup(Cup cup)
+        {
+            Cup = cup;
+            Tournament = CupStore.Load(cup);
+            if (Tournament == null || Tournament.IsOver) Tournament = NewTournament(cup);
+            ApplyMatchTheme();
+        }
+
+        private static Tournament NewTournament(Cup cup)
+        {
+            var t = new Tournament(cup.contestants.Length, new System.Random(Guid.NewGuid().GetHashCode()));
+            CupStore.Save(cup, t);
+            return t;
+        }
+
+        private void FinishMatch(RoundResult result)
+        {
+            if (result == RoundResult.Draw)
+            {
+                _hud.ShowNext("Berabere: aynı maç tekrar oynanır");
+                return;
+            }
+            Pairing p = Tournament.Current;
+            int winner = result == RoundResult.BlueWins ? p.Bottom : p.Top;
+            Tournament.Report(winner);
+            bool champion = Tournament.IsOver;
+            _hud.ShowWinner(Match.Sides[result == RoundResult.BlueWins ? Team.Blue : Team.Red].UpperName + (champion ? " ŞAMPİYON" : " TUR ATLADI"));
+            // The next tournament follows by itself, so the stream never stops at a finished one.
+            if (champion) Tournament = NewTournament(Cup);
+            else CupStore.Save(Cup, Tournament);
+            ApplyMatchTheme();
+        }
+
+        private void ApplyMatchTheme()
+        {
+            Theme old = _matchTheme;
+            _matchTheme = Cup.MakeTheme(Tournament);
+            ApplyTheme(_matchTheme);
+            if (old != null) Destroy(old);
         }
 
         private void ApplyTheme(Theme theme)
         {
             Theme = theme;
             PendingTheme = null;
+            PendingCup = null;
             Palette.SetTeams(theme.bottom.color, theme.top.color);
             Match.ChangeSides(theme.ToSides());
             Fake.BlueWord = theme.bottom.words[0];

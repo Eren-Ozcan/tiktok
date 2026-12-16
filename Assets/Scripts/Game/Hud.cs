@@ -133,7 +133,7 @@ namespace MaviKirmizi
             }
             Fill(_background, theme.background, Stage.Width, Stage.Height);
             Fit(_howToJoin, $"Yoruma \"{_match.Sides[Team.Blue].MainWord}\" veya \"{_match.Sides[Team.Red].MainWord}\" yaz, savaşa katıl", 38, 1000);
-            _notice.text = theme.notice ?? "";
+            Fit(_notice, theme.notice ?? "", 32, 1040);
             _messages.Clear();
             // During the break the banner still names the old winner, so say who fights next.
             _next = _match.InIntermission ? $"Sıradaki: {_match.Sides[Team.Blue].UpperName} - {_match.Sides[Team.Red].UpperName}\n" : "";
@@ -166,6 +166,12 @@ namespace MaviKirmizi
             _confetti = draw ? Color.white : Palette.Of(winner); // the theme may change right after this
             _confettiLeft = 5f;
         }
+
+        /// <summary>Replaces the title of the result, for a tournament.</summary>
+        public void ShowWinner(string title) => Fit(_resultTitle, title, 96, 1000);
+
+        /// <summary>A line above the countdown until the next round.</summary>
+        public void ShowNext(string line) => _next = line + "\n";
 
         public void Sync(float dt)
         {
