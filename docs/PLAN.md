@@ -137,6 +137,8 @@ Last updated: 2026-12-23 · Status: approved (2026-12-23)
 | 5,000 events at once, longest frame | 150 ms | 54 ms |
 
 - The four frame-time tests in the editor failed twice that day (p95 64-148 ms in the second run) at the same processor load. They still need a run on an idle machine.
+- 2026-12-24, build with merging and tournaments (286 MB), 240 units, above normal priority: limit 60 holds 60 FPS (p95 16.8 ms), also at 200 and 1,000 events a second (p95 17.1 ms); 5,000 events at once make one frame of 35 ms.
+- Same day, frame-time tests in the editor, two runs with the processor at 35-83%: the name style in use (Grouped) reached p95 18.2 and 17.5 ms against the limit of 16.7, so it still fails. One of four styles passed in each run, not the same one. A run on an idle machine is still missing.
 - Before the fix of the same day the second and third scenario did not finish within 50 seconds: every gift sorted the whole ranking, and the queue was counted unit by unit in every frame.
 - 2026-12-24, Windows build, 236-240 units, 120 viewers, grouped names, drawn at 1080x1920, RTX 3060 Laptop, i7-11800H, 15 seconds per pass. Another session was encoding videos, so no run had an idle machine.
 
