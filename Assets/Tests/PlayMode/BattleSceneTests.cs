@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -110,6 +111,92 @@ namespace MaviKirmizi.Tests
         }
 
         [UnityTest, Timeout(180000)]
+        public IEnumerator ATournamentIsPlayedAndSurvivesARestart()
+        {
+            string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mks-" + System.Guid.NewGuid());
+            CupStore.Folder = folder;
+            try
+            {
+                yield return StartCup("States");
+                int matches = 0;
+                while (matches < 7)
+                {
+                    Pairing p = _runner.Tournament.Current;
+                    if (matches == 0)
+                    {
+                        // A draw is played again.
+                        _runner.Match.Battle.GiveUp(Team.Blue);
+                        _runner.Match.Battle.GiveUp(Team.Red);
+                        yield return UntilNextRound(null);
+                        Assert.AreEqual((p.Bottom, p.Top), (_runner.Tournament.Current.Bottom, _runner.Tournament.Current.Top));
+                    }
+                    if (matches == 3)
+                    {
+                        // The game closes and opens again in the middle.
+                        yield return StartCup("States");
+                        Assert.AreEqual((p.Bottom, p.Top), (_runner.Tournament.Current.Bottom, _runner.Tournament.Current.Top));
+                    }
+                    if (matches == 0 || matches == 6)
+                    {
+                        SendOneOfEach();
+                        yield return Wait(4f);
+                        yield return Capture(matches == 0 ? "cup-states" : "cup-states-final");
+                    }
+                    string winner = _runner.Theme.top.name;
+                    _runner.Match.Battle.GiveUp(Team.Blue);
+                    matches++;
+                    yield return UntilNextRound(matches == 1 ? "cup-states-break" : matches == 7 ? "cup-states-champion" : null);
+                    if (matches == 7) Assert.AreEqual(1, _runner.Tournament.MatchInStage, "a new tournament follows after " + winner);
+                }
+
+                yield return StartCup("Cities");
+                SendOneOfEach();
+                yield return Wait(4f);
+                yield return Capture("cup-cities");
+            }
+            finally
+            {
+                CupStore.Folder = null;
+                if (System.IO.Directory.Exists(folder)) System.IO.Directory.Delete(folder, true);
+            }
+        }
+
+        private IEnumerator StartCup(string cup)
+        {
+            yield return SceneManager.LoadSceneAsync("Battle");
+            _runner = Object.FindFirstObjectByType<BattleRunner>();
+            _runner.Match.Battle.GiveUp(Team.Red);
+            while (!_runner.Match.InIntermission) yield return null;
+            _runner.SelectCup(_runner.Cups.First(c => c.name == cup));
+            yield return UntilNextRound(null);
+        }
+
+        private IEnumerator UntilNextRound(string picture)
+        {
+            while (!_runner.Match.InIntermission) yield return null;
+            if (picture != null)
+            {
+                yield return Wait(1f);
+                yield return Capture(picture);
+            }
+            _runner.Speed = 40f;
+            while (_runner.Match.InIntermission) yield return null;
+            _runner.Speed = 1f;
+        }
+
+        private void SendOneOfEach()
+        {
+            int[] coins = { 1, 5, 20, 100 };
+            foreach (Theme.SideLook side in new[] { _runner.Theme.bottom, _runner.Theme.top })
+                for (int i = 0; i < 4; i++)
+                {
+                    string id = side.name + i;
+                    _runner.Fake.Push(LiveEvent.Chat(id, "izleyici" + i, side.words[0]));
+                    _runner.Fake.Push(LiveEvent.Gift(id, "izleyici" + i, "Hediye", coins[i], i == 3 ? 1 : 3));
+                }
+        }
+
+        [UnityTest, Timeout(180000)]
         public IEnumerator EveryThemeInPictures()
         {
             string[] viewers = { "Ayşe", "mehmet_34", "Zeynep K.", "burak61" };
@@ -119,8 +206,7 @@ namespace MaviKirmizi.Tests
                 yield return SceneManager.LoadSceneAsync("Battle");
                 _runner = Object.FindFirstObjectByType<BattleRunner>();
                 // The first round has not started yet, so end it to change the theme at once.
-                var castles = (float[])typeof(Battle).GetField("_castle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(_runner.Match.Battle);
-                castles[(int)Team.Red] = 0f;
+                _runner.Match.Battle.GiveUp(Team.Red);
                 _runner.Speed = 1f;
                 while (!_runner.Match.InIntermission) yield return null;
                 _runner.SelectTheme(theme);
