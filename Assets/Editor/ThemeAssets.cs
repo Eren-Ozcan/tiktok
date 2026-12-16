@@ -61,7 +61,7 @@ namespace MaviKirmizi.EditorTools
             if (!themes.Contains(theme)) themes.Add(theme);
         }
 
-        private static void AddPictures(Theme.SideLook side, string start)
+        internal static void AddPictures(Theme.SideLook side, string start)
         {
             Find(ref side.soldier.picture, start + "Soldier");
             Find(ref side.archer.picture, start + "Archer");
@@ -71,20 +71,20 @@ namespace MaviKirmizi.EditorTools
             Find(ref side.castle, start + "Castle");
         }
 
-        private static void Find(ref Sprite field, string path)
+        internal static void Find(ref Sprite field, string path)
         {
             if (field == null) field = AssetDatabase.LoadAssetAtPath<Sprite>(path + ".png");
         }
 
-        private static Theme.SideLook Side(string name, int rgb, string words, string soldier, string archer, string knight, string giant) => new Theme.SideLook
+        internal static Theme.SideLook Side(string name, int rgb, string words, params string[] units) => new Theme.SideLook
         {
             name = name,
             color = Palette.Hex(rgb),
             words = words.Split(' '),
-            soldier = new Theme.UnitLook { name = soldier },
-            archer = new Theme.UnitLook { name = archer },
-            knight = new Theme.UnitLook { name = knight },
-            giant = new Theme.UnitLook { name = giant }
+            soldier = new Theme.UnitLook { name = units[0] },
+            archer = new Theme.UnitLook { name = units[1] },
+            knight = new Theme.UnitLook { name = units[2] },
+            giant = new Theme.UnitLook { name = units[3] }
         };
     }
 }

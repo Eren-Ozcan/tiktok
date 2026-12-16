@@ -93,5 +93,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1b217cda4cfd48040b9040d8cd7067c7, type: 2}
   - {fileID: 11400000, guid: 2ed7beba91cd87244b70e901769535e5, type: 2}
   - {fileID: 11400000, guid: 7690b06971b30a44899c913ad626d87d, type: 2}
+  cups:
+  - {fileID: 11400000, guid: 41c735697d3ae2d4a9258205c989707f, type: 2}
+  - {fileID: 11400000, guid: de610e6cdb2a6774d8e57d2f5bfbe1bf, type: 2}
   nameStyle: 2
   spriteMaterial: {fileID: 2100000, guid: eae8812ad7d4ae54cbab46fc04d6184f, type: 2}
