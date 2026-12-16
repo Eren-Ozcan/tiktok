@@ -17,7 +17,7 @@ Last updated: 2026-12-23 · Status: approved (2026-12-23)
 | 4. Performance | 240 units at 60 FPS in the Windows build, pooled | 1, 4 | in progress: 60 FPS in the build in the calmest run, below it while other programs fill the processor; a run on an idle machine is still missing |
 | T-A. Theme system, Ottoman vs Seljuk | Theme assets, menu before the round, folded words, sides reset on change | 3, 4 | done 2026-12-24, waiting for the user's test |
 | T-B. Teams, Island, Phone, Gold vs Dollar | Four more themes; "Yatırım tavsiyesi değildir" always visible in the last one | 3, 4 | built 2026-12-24, waiting for the user's test |
-| T-C. Tournament, Turkic states, 81 cities | Knockout table with byes, replayed draws, saved to disk, next match on screen | 3 | not started |
+| T-C. Tournament, Turkic states, 81 cities | Knockout table with byes, replayed draws, saved to disk, next match on screen | 3 | built 2026-12-24, waiting for the user's test |
 | 5. Presentation | Art, sound, special entrance for big gifts | 1, 3 | not started |
 
 ## Known risks
@@ -96,6 +96,14 @@ Last updated: 2026-12-23 · Status: approved (2026-12-23)
 | 5,000 viewers, 200 events/s, 10 min | 174 / 100 s | 422 / 168 s | 31,352 / 13,474 |
 | 5,000 events in one tick, every 60 s | 100 / 25 s | 299 / 53 s | 10,888 / 2,966 |
 | 20,000 viewers, 1,000 events/s, 3 min | 84 / 79 s | 164 / 155 s | 77,567 / 73,403 |
+
+### D-014 (2026-12-24) Tournaments. Status: ordered by the user, details chosen by Claude
+- Context: a knockout table for 81 cities and 8 Turkic states, with byes, replayed draws, saved to disk and the next match on screen.
+- Decision: a tournament is a `Cup` asset (contestants, words, eight looks). Each match gets its own theme, made from its two contestants. Only the draw and the list of winners are stored, in `Tournaments/<cup>.json` in the game's data folder; the previous version stays as `.old`, an unreadable file as `.bad`.
+- 81 cities: 17 matches in a first stage ("Ön eleme"), then the last 64; 80 matches in all, so it runs over several streams.
+- Cities share units and castles in eight colours. When two alike would meet, the upper side gets the opposite colour.
+- After a champion a new draw follows by itself. The menu (M) shows the matches of the stage and can draw again; the test panel (H) can end a match for either side.
+- Paid units that still wait keep their castle, as with a theme change (D-010), so they may fight for another city in the next match.
 
 ## Open work
 - When thousands of different viewers send gifts at once, waits stay long even with merging (D-013), because each of them needs a place on the stage: median 100 s at 200 events a second. Not decided whether that needs more.
