@@ -36,8 +36,8 @@ namespace MaviKirmizi
             {
                 string id = "p" + i, viewer = "izleyici" + i;
                 _runner.Fake.Push(LiveEvent.Chat(id, viewer, i % 2 == 0 ? "mavi" : "kırmızı"));
-                _runner.Fake.Push(LiveEvent.Gift(id, viewer, "Gül", 1, 20));
-                _runner.Fake.Push(LiveEvent.Gift(id, viewer, "5 jeton", 5, 5));
+                _runner.Fake.Push(LiveEvent.Gift(id, viewer, "Gül", 1, 400));
+                _runner.Fake.Push(LiveEvent.Gift(id, viewer, "5 jeton", 5, 100));
             }
             float deadline = Time.realtimeSinceStartup + 30f;
             while (_runner.Match.Battle.Units.Count < 236 && Time.realtimeSinceStartup < deadline) yield return null;

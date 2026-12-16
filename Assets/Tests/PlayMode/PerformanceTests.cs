@@ -31,8 +31,8 @@ namespace MaviKirmizi.Tests
             {
                 string id = "p" + i, name = "izleyici" + i;
                 runner.Fake.Push(LiveEvent.Chat(id, name, i % 2 == 0 ? "mavi" : "kırmızı"));
-                runner.Fake.Push(LiveEvent.Gift(id, name, "Gül", 1, 20));
-                runner.Fake.Push(LiveEvent.Gift(id, name, "5 jeton", 5, 5));
+                runner.Fake.Push(LiveEvent.Gift(id, name, "Gül", 1, 400));
+                runner.Fake.Push(LiveEvent.Gift(id, name, "5 jeton", 5, 100));
             }
             float deadline = Time.realtimeSinceStartup + 30f;
             while (runner.Match.Battle.Units.Count < 236 && Time.realtimeSinceStartup < deadline) yield return null;
