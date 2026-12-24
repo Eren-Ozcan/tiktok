@@ -71,6 +71,7 @@ namespace MaviKirmizi.Tests
             _runner.Speed = 1f;
             yield return null;
             Assert.IsTrue(_runner.Match.InIntermission);
+            while (_runner.Match.IntermissionLeft > 6.5f) yield return null;
             yield return Capture("4-result");
         }
 
@@ -153,12 +154,76 @@ namespace MaviKirmizi.Tests
                 SendOneOfEach();
                 yield return Wait(4f);
                 yield return Capture("cup-cities");
+                _runner.Match.Battle.GiveUp(Team.Red);
+                yield return UntilNextRound("cup-cities-break");
             }
             finally
             {
                 CupStore.Folder = null;
                 if (System.IO.Directory.Exists(folder)) System.IO.Directory.Delete(folder, true);
             }
+        }
+
+        // Finishing a match dresses the next one, which once made the game forget what the streamer had picked.
+        [UnityTest, Timeout(300000)] // runs first, so it also waits for everything Unity loads once
+        public IEnumerator AThemePickedDuringATournamentMatchStartsAfterIt()
+        {
+            string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mks-" + System.Guid.NewGuid());
+            CupStore.Folder = folder;
+            try
+            {
+                yield return StartCup("States");
+                Theme island = _runner.Themes.First(t => t.name == "Island");
+                _runner.SelectTheme(island);
+                Assert.AreSame(island, _runner.PendingTheme);
+                _runner.Match.Battle.GiveUp(Team.Blue);
+                yield return UntilNextRound(null);
+                Assert.AreSame(island, _runner.Theme);
+                Assert.IsNull(_runner.Cup);
+
+                yield return StartCup("States");
+                Cup cities = _runner.Cups.First(c => c.name == "Cities");
+                _runner.SelectCup(cities);
+                _runner.Match.Battle.GiveUp(Team.Blue);
+                yield return UntilNextRound(null);
+                Assert.AreSame(cities, _runner.Cup);
+            }
+            finally
+            {
+                CupStore.Folder = null;
+                if (System.IO.Directory.Exists(folder)) System.IO.Directory.Delete(folder, true);
+            }
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator NamesForgetViewersWhoLeftTheStage()
+        {
+            for (int wave = 0; wave < 4; wave++)
+            {
+                for (int i = 0; i < 40; i++) _runner.Fake.Push(LiveEvent.Chat($"w{wave}-{i}", $"dalga{wave}-{i}", i % 2 == 0 ? "mavi" : "kırmızı"));
+                yield return Wait(2f);
+                Assert.Greater(_runner.Names.Remembered, 0);
+                _runner.Match.RestartRound();
+                yield return null;
+            }
+            Assert.LessOrEqual(_runner.Names.Remembered, 40);
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator TheBattleIsHeard()
+        {
+            SendOneOfEach();
+            yield return Wait(5f);
+            Assert.Greater(_runner.Sounds.Started, 5);
+            float old = _runner.Sounds.Volume;
+            try
+            {
+                _runner.Sounds.Volume = 0f;
+                int before = _runner.Sounds.Started;
+                yield return Wait(3f);
+                Assert.AreEqual(before, _runner.Sounds.Started, "silent means no sound at all");
+            }
+            finally { _runner.Sounds.Volume = old; }
         }
 
         private IEnumerator StartCup(string cup)
@@ -176,8 +241,11 @@ namespace MaviKirmizi.Tests
             while (!_runner.Match.InIntermission) yield return null;
             if (picture != null)
             {
-                yield return Wait(1f);
+                _runner.Speed = 1f;
+                while (_runner.Match.IntermissionLeft > 6.5f) yield return null;
                 yield return Capture(picture);
+                while (_runner.Match.IntermissionLeft > 3.5f) yield return null;
+                yield return Capture(picture + "-table");
             }
             _runner.Speed = 40f;
             while (_runner.Match.InIntermission) yield return null;
@@ -261,6 +329,38 @@ namespace MaviKirmizi.Tests
                 _runner.Fake.Push(LiveEvent.Gift("n" + i, i < nicknames.Length ? nicknames[i] : nicknames[i % nicknames.Length] + i, "Gül", 1, 20));
             for (int i = 0; i < 20 && _runner.Match.Battle.Units.Count < 230; i++) yield return Wait(1f);
             yield return CaptureStyles("names-full");
+        }
+
+        // A busy stream: 200 events a second from 400 viewers. Always the same events, so pictures from two versions can be compared.
+        [UnityTest, Timeout(300000)]
+        public IEnumerator CrowdAt200EventsASecond()
+        {
+            string[] nicknames = { "Ayşe", "mehmet_34", "Zeynep K.", "ali.can", "Elifnur", "burak61", "Deniz", "Kralex", "Hüseyin Abi", "gamzeli", "Efe", "Sude Naz" };
+            _runner.SelectTheme(_runner.Themes.First(t => t.name == "Island"));
+            _runner.Match.Battle.GiveUp(Team.Red);
+            yield return UntilNextRound(null);
+            Theme theme = _runner.Theme;
+            Assert.AreEqual("Island", theme.name);
+            var random = new System.Random(9);
+            for (int tenth = 0; tenth < 120; tenth++)
+            {
+                for (int k = 0; k < 20; k++)
+                {
+                    int i = random.Next(400), roll = random.Next(100);
+                    string id = "v" + i, name = nicknames[i % nicknames.Length] + i;
+                    if (roll < 40) _runner.Fake.Push(LiveEvent.Chat(id, name, (i % 2 == 0 ? theme.bottom : theme.top).words[0]));
+                    else if (roll < 70) _runner.Fake.Push(LiveEvent.Like(id, name, 15));
+                    else _runner.Fake.Push(LiveEvent.Gift(id, name, "Hediye", roll < 90 ? 1 : roll < 96 ? 5 : roll < 99 ? 20 : 100, 1));
+                }
+                yield return Wait(0.1f);
+                if (tenth != 39 && tenth != 119) continue;
+                _runner.Speed = 0f;
+                yield return null;
+                yield return null;
+                Debug.Log($"crowd-200 at {(tenth + 1) / 10} s: {_runner.Match.Battle.Units.Count} units, {_runner.Names.Count} labels, {_runner.Names.Overlapping} overlapping");
+                yield return Capture(tenth == 39 ? "crowd-200-early" : "crowd-200-full");
+                _runner.Speed = 1f;
+            }
         }
 
         private IEnumerator CaptureStyles(string prefix)
