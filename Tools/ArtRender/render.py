@@ -311,6 +311,10 @@ def render(parts, height, yaw, pitch):
     return Image.fromarray((small * 255 + .5).astype("uint8"), "RGBA")
 
 
+# The lit ground between and behind the two castles (Stage.cs draws them at 398 and 1106); above and below stand texts and TikTok's chat.
+FIELD_TOP, FIELD_LOW = 262, 1170
+
+
 def field(base, seed, path, props=()):
     """Faceted ground with a trodden road, quiet enough for names and units on top of it. props: (model, colour, height)."""
     rnd, step = random.Random(seed), 90
@@ -324,24 +328,24 @@ def field(base, seed, path, props=()):
                 x, y = sum(p[0] for p in tri) / 3, sum(p[1] for p in tri) / 3
                 tone = rgb(base) * (1 + rnd.uniform(-.04, .04))
                 off = abs(x - 540 - 70 * math.sin(y / 190))
-                near = 0. if not 380 < y < 1300 else .8 if off < 95 else .35 if off < 190 else 0.
+                near = 0. if not 380 < y < 1150 else .8 if off < 95 else .35 if off < 190 else 0.
                 tone = tone * (1 - near) + rgb(path) * near * (1 + rnd.uniform(-.03, .03))
                 # A soft shade below the top castle and beside the stage leads the eye to the middle.
                 tone = tone * (1 - .1 * max(0, abs(x - 540) - 330) / 210)
-                if y < 262 or y > 1350: tone = tone * .5 * (1 - .25 * max(0, abs(y - 806) - 700) / 400)  # scores and help texts stand here
+                if y < FIELD_TOP or y > FIELD_LOW: tone = tone * .5 * (1 - .25 * min(1, max(0, abs(y - 733) - 700) / 400))
                 draw.polygon([(px * 2, py * 2) for px, py in tri], fill=tuple(int(v * 255) for v in np.clip(tone, 0, 1)))
     image = image.resize((1080, 1920), Image.LANCZOS).convert("RGBA")
     if not props: return image.convert("RGB")
     pictures = [render(model(rgb(c)), size, rnd.uniform(-.6, .6), .42) for model, c, size in props]
     # Along the edges only: names and units need the middle.
-    spots = [(side * rnd.uniform(505, 548) + 540, y + rnd.uniform(-22, 22)) for side in (-1, 1) for y in range(500, 1200, 88)]
+    spots = [(side * rnd.uniform(505, 548) + 540, y + rnd.uniform(-22, 22)) for side in (-1, 1) for y in range(500, 1010, 84)]
     spots += [(rnd.uniform(20, 1060), rnd.uniform(1755, 1900)) for _ in range(16)] + [(540 + side * rnd.uniform(400, 545), rnd.uniform(40, 235)) for side in (-1, 1) for _ in range(7)]
     for x, y in sorted(spots, key=lambda q: q[1]):
         picture = rnd.choice(pictures)
         shadow = Image.new("RGBA", image.size)
         ImageDraw.Draw(shadow).ellipse((x - picture.width * .38, y - picture.width * .12, x + picture.width * .46, y + picture.width * .14), fill=(20, 25, 30, 70))
         image.alpha_composite(shadow)
-        if y < 262 or y > 1350: picture = Image.merge("RGBA", [v.point(lambda q: int(q * .55)) for v in picture.split()[:3]] + [picture.split()[3]])
+        if y < FIELD_TOP or y > FIELD_LOW: picture = Image.merge("RGBA", [v.point(lambda q: int(q * .55)) for v in picture.split()[:3]] + [picture.split()[3]])
         layer = Image.new("RGBA", image.size)
         layer.paste(picture, (int(x - picture.width / 2), int(y - picture.height)))
         image.alpha_composite(layer)

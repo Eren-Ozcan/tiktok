@@ -198,8 +198,8 @@ def farmland():
     mask, rows = Image.new("L", (2160, 3840), 0), Image.new("L", (2160, 3840), 128)
     d, e = ImageDraw.Draw(mask), ImageDraw.Draw(rows)
     for side in (0, 1):
-        for top, low in ((40, 420), (980, 1420), (1500, 1960), (2060, 2460), (2860, 3180), (3260, 3780)):
-            reach = rnd.uniform(130, 200) if 540 < top < 2700 else rnd.uniform(420, 640)
+        for top, low in ((40, 420), (980, 1420), (1500, 1900), (1980, 2320), (2620, 3060), (3180, 3780)):
+            reach = rnd.uniform(130, 200) if 540 < top < 2400 else rnd.uniform(420, 640)
             corners = [(-20, top + rnd.uniform(-30, 30)), (reach, top + rnd.uniform(-20, 50)), (reach - rnd.uniform(20, 90), low), (-20, low + rnd.uniform(-40, 40))]
             d.polygon([(2160 - x if side else x, y) for x, y in corners], fill=255)
     for k in range(-60, 160): e.line((0, k * 44, 2160, k * 44 + 700), fill=60 if k % 2 else 190, width=16)

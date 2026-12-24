@@ -468,29 +468,29 @@ def pitch(base, seed, path, props):
     def stripes(d):
         for k in range(30): d.rectangle((0, k * 136 - 20, 2160, k * 136 + 115), fill=170 if k % 2 else 86)
     def lines(d):
-        d.rectangle((150, 560, 2010, 2670), outline=255, width=9)
-        d.line((150, 1612, 2010, 1612), fill=255, width=9)
-        d.ellipse((800, 1332, 1360, 1892), outline=255, width=9)
-        d.ellipse((1062, 1594, 1098, 1630), fill=255)
+        d.rectangle((150, 560, 2010, 2312), outline=255, width=9)
+        d.line((150, 1504, 2010, 1504), fill=255, width=9)
+        d.ellipse((800, 1224, 1360, 1784), outline=255, width=9)
+        d.ellipse((1062, 1486, 1098, 1522), fill=255)
     return ground(base, seed, path, props, (stripes, .13), (lines, .28))
 
 
 def beach(base, seed, path, props):
     rnd = random.Random(seed)
     top = [(x, 268 + rnd.uniform(-9, 9)) for x in range(-20, 1200, 100)]
-    low = [(x, 1348 + rnd.uniform(-9, 9)) for x in range(-20, 1200, 100)]
+    low = [(x, 1168 + rnd.uniform(-9, 9)) for x in range(-20, 1200, 100)]
     def shore(grow):
         mask = Image.new("L", (2160, 3840), 0)
         ImageDraw.Draw(mask).polygon([(x * 2, (y - grow) * 2) for x, y in top] + [(x * 2, (y + grow) * 2) for x, y in low[::-1]], fill=255)
         return mask.resize((1080, 1920), Image.LANCZOS)
     def shells(d):
         for _ in range(26):
-            x, y, r = rnd.uniform(180, 1980), rnd.uniform(960, 2420), rnd.uniform(7, 13)
+            x, y, r = rnd.uniform(180, 1980), rnd.uniform(960, 2140), rnd.uniform(7, 13)
             d.polygon([(x + r * math.cos(a), y + r * math.sin(a)) for a in np.arange(5) * 1.2566], fill=rnd.choice((225, 40)))
     sea = R.field(0x3486a0, seed + 1, 0x3486a0, ((islet, 0xe2cb98, 120), (R.rock, 0x8f9aa0, 44)))
     for grow, colour in ((26, (45, 104, 122)), (12, (140, 190, 198))): sea.paste(colour, (0, 0, *sea.size), shore(grow))
     sand = np.asarray(ground(base, seed, path, props, (shells, .2))).copy()
-    sand[230:300], sand[1325:1395] = sand[300:370][::-1].copy(), sand[1255:1325][::-1].copy()  # no dark text area on the beach
+    sand[230:300], sand[1145:1215] = sand[300:370][::-1].copy(), sand[1075:1145][::-1].copy()  # no dark text area on the beach
     sea.paste(Image.fromarray(sand), (0, 0), shore(0))
     return sea
 
@@ -515,10 +515,10 @@ def vault(base, seed, path, props):
         for k in range(-12, 24):
             d.line((0, k * 360, 2160, k * 360 + 2160), fill=60, width=6)
             d.line((0, k * 360 + 2160, 2160, k * 360), fill=60, width=6)
-        d.ellipse((560, 1092, 1600, 2132), fill=128, outline=235, width=26)
-        d.ellipse((800, 1332, 1360, 1892), outline=215, width=16)
+        d.ellipse((560, 984, 1600, 2024), fill=128, outline=235, width=26)
+        d.ellipse((800, 1224, 1360, 1784), outline=215, width=16)
         for a in np.arange(12) * math.pi / 6:
-            x, y = 1080 + 455 * math.cos(a), 1612 + 455 * math.sin(a)
+            x, y = 1080 + 455 * math.cos(a), 1504 + 455 * math.sin(a)
             d.ellipse((x - 20, y - 20, x + 20, y + 20), fill=225)
     return ground(base, seed, path, props, (door, .13))
 
