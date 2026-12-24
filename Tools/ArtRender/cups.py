@@ -249,6 +249,10 @@ CUPS = {
 }
 
 
+# The cities keep the plain medieval guard, like their other units.
+GUARDS = {look: R.masked_guard(hat) for look, hat in (("Ottoman", R.bork), ("Seljuk", R.helmet), ("Gokturk", R.furhat), ("Hun", fur_cap), ("Timurid", plume_helmet), ("Mamluk", wide_turban), ("Mughal", flat_turban), ("GoldenHorde", lambda c: felt_hat(c, FUR)))}
+
+
 def make(job):
     cup, look = job
     paint, looks = CUPS[cup]
@@ -264,7 +268,7 @@ def make(job):
         for (kind, size), unit in zip(R.UNITS, units):
             turned, pitch = getattr(unit, "view", (1, .42))
             R.render(trimmed(unit(c), c), size, yaw * turned, pitch).save(folder / f"{side}{kind}.png")
-        R.render(R.guard(c), 140, yaw, .42).save(folder / f"{side}Guard.png")
+        R.render(GUARDS.get(look, R.guard)(c), 140, yaw, .42).save(folder / f"{side}Guard.png")
         gate.save(folder / f"{side}Castle.png")
 
 

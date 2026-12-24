@@ -295,6 +295,45 @@ def safe(c):
     return p
 
 
+# ---- guards: grey and without a living face, so nobody takes them for a viewer's unit ----
+def mascot(c):
+    """A football for a head and a corner flag in the hand."""
+    ball = move([(*R.ball(.5, (0, 0, 0), 8, 6), WHITE), (*cone(.2, .2, .06, (0, .44, .06), FRONT, 5), DARK)], (0, 0, 1.68))
+    spots = [(*R.ball(.16, (.38 * math.cos(a) * math.cos(b), .38 * math.sin(a) * math.cos(b), 1.68 + .38 * math.sin(b)), 6, 4), DARK) for a, b in ((.45, .1), (2.7, .1), (1.0, .85), (2.14, .85), (1.57, -.75))]
+    return R.greyed(body(c) + arm(c, 1, .2) + arm(c, -1) + [(*rod((.7, .18, 0), (.7, .18, 2.6), .06), WHITE), (*box(.6, .05, .42, (1.02, .18, 2.15)), c)]) + ball + spots
+
+
+def stone_idol(c):
+    """A carved stone head on short legs, with a wreath in the colour of its side."""
+    stone = rgb(0x9a9a98)
+    p = [(*box(.36, .5, .34, (s * .27, .04, 0)), stone * .8) for s in (-1, 1)]
+    p += [(*cone(.66, .54, .5, (0, 0, .3), n=8, deep=.8), stone * .92), (*cone(.6, .5, 1.25, (0, 0, .76), n=8, deep=.85), stone), (*box(.95, .34, .2, (0, .36, 1.5)), stone * 1.12)]
+    p += [(*box(.2, .3, .5, (0, .5, 1.05)), stone * 1.15), (*box(.5, .2, .1, (0, .46, .86)), stone * .6)] + [(*box(.2, .06, .13, (s * .25, .49, 1.36)), DARK) for s in (-1, 1)]
+    p += [(*cone(.56, .55, .17, (0, 0, 1.94), n=8, deep=.88), c * .5 + stone * .4)]
+    return p + [(*rod((.45, 0, 1.0), (.76, .2, 1.0), .13), stone * .85)] + R.greyed(R.spear(.78, 0, 2.0))
+
+
+def sim_card(soft):
+    def unit(c):
+        grey = c * .35 + rgb(0x8d929c) * .65
+        p = legs(.24, .4, .13, rgb(0x6a707c)) + [slab(1.12, .34, 1.35, (0, 0, .38), soft, grey), slab(.72, .1, .62, (0, .16, .72), soft, rgb(0xb9b3a0))]
+        p += [(*box(.05, .04, .62, (0, .22, .72)), DARK), (*box(.72, .04, .05, (0, .22, 1.0)), DARK), (*box(.34, .05, .1, (-.24, .17, 1.52)), WHITE * .8)]
+        p += [(*rod((s * .5, 0, 1.0), (s * .82, .2, .8 if s < 0 else 1.05), .1), grey * .8) for s in (-1, 1)]
+        return p + [(*rod((.84, .2, .1), (.84, .2, 1.95), .06), DARK), (*cone(.12, 0, .3, (.84, .2, 1.95), n=5), WHITE * .85)]
+    return unit
+
+
+def padlock(c):
+    grey = c * .35 + rgb(0x8d929c) * .65
+    p = legs(.28, .4, .15, rgb(0x5d626c)) + [(*box(1.2, .62, 1.0, (0, 0, .36)), grey), (*box(1.28, .7, .14, (0, 0, .44)), grey * .75), (*box(1.28, .7, .14, (0, 0, 1.2)), grey * .75)]
+    arc = [(.4 * math.cos(a), 0, 1.6 + .42 * math.sin(a)) for a in np.linspace(0, math.pi, 7)]
+    p += chain([(.4, 0, 1.25)] + arc + [(-.4, 0, 1.25)], .11, STEEL)
+    p += [(*cone(.17, .17, .05, (0, .31, .98), FRONT, 8), DARK), (*box(.15, .05, .34, (0, .33, .62)), DARK)]
+    p += [(*rod((s * .58, 0, .95), (s * .92, .2, .72 if s < 0 else 1.0), .1), grey * .8) for s in (-1, 1)]
+    # The key is its spear.
+    return p + [(*rod((.94, .22, .2), (.94, .22, 1.85), .07), STEEL), (*box(.26, .08, .12, (1.08, .22, .24)), STEEL), (*box(.2, .08, .12, (1.05, .22, .48)), STEEL), (*cone(.26, .26, .1, (.94, .17, 2.05), FRONT, 8), STEEL), (*cone(.12, .12, .12, (.94, .18, 2.05), FRONT, 8), DARK)]
+
+
 for unit, view in ((scarf_fan, (.8, .35)), (megaphone_fan, (1.75, .3)), (drummer, (1, .35)), (flag_giant, (.6, .3)), (raft, (1.1, .38)), (gorilla, (.6, .3)),
                    (gram, (.8, .3)), (quarter, (.7, .3)), (half, (.7, .3)), (ingot, (.7, .4)), (banknote, (.6, .25)), (bundle, (1, .38)), (money_bag, (.7, .35)), (safe, (.75, .35))):
     unit.view = view
@@ -485,13 +524,13 @@ def vault(base, seed, path, props):
 
 
 THEMES = {
-    "Teams": dict(ground=(0x6fae5a, 21, 0x76b45f, ((floodlight, 0x9aa4ae, 125), (bench, 0x8a97a3, 46), (football, 0xf2f2ee, 34), (marker, 0xe08a3a, 36))), dome=(False, False), castle=stadium, field=pitch, sides={
+    "Teams": dict(ground=(0x6fae5a, 21, 0x76b45f, ((floodlight, 0x9aa4ae, 125), (bench, 0x8a97a3, 46), (football, 0xf2f2ee, 34), (marker, 0xe08a3a, 36))), dome=(False, False), castle=stadium, field=pitch, guard=(mascot, mascot), sides={
         "Bottom": (0x223a9e, scarf_fan, megaphone_fan, drummer, flag_giant), "Top": (0xe5282d, scarf_fan, megaphone_fan, drummer, flag_giant)}),
-    "Island": dict(ground=(0xdfc794, 31, 0xecd9ab, ((palm, 0x4aa04e, 125), (palm, 0x5fae4c, 100), (R.rock, 0xb3a58e, 42), (crate, 0xa4703f, 44))), dome=(False, False), castle=log_fort, field=beach, sides={
+    "Island": dict(ground=(0xdfc794, 31, 0xecd9ab, ((palm, 0x4aa04e, 125), (palm, 0x5fae4c, 100), (R.rock, 0xb3a58e, 42), (crate, 0xa4703f, 44))), dome=(False, False), castle=log_fort, field=beach, guard=(stone_idol, stone_idol), sides={
         "Bottom": (0xff7414, torch_bearer, spearman, raft, gorilla), "Top": (0x6a2fc4, torch_bearer, spearman, raft, gorilla)}),
-    "Phone": dict(ground=(0x9fabbb, 41, 0xb4bfcc, ((mast, 0x77828f, 120), (battery, 0x4d5663, 66), (chip, 0xd8c08a, 46), (key, 0xf0f2f5, 38))), dome=(False, True), castle=phone_fort, field=circuit, sides={
+    "Phone": dict(ground=(0x9fabbb, 41, 0xb4bfcc, ((mast, 0x77828f, 120), (battery, 0x4d5663, 66), (chip, 0xd8c08a, 46), (key, 0xf0f2f5, 38))), dome=(False, True), castle=phone_fort, field=circuit, guard=(sim_card(True), sim_card(False)), sides={
         "Bottom": (0x5a35e0, *phones(True)), "Top": (0x4fc92f, *phones(False))}),
-    "GoldDollar": dict(ground=(0x8791a8, 51, 0x9ca6ba, ((column, 0xd5d4cc, 110), (plant, 0x7a9a78, 80), (chest, 0x80563a, 56), (coins, 0xb9c0c8, 52))), dome=(False, True), castle=treasury, field=vault, sides={
+    "GoldDollar": dict(ground=(0x8791a8, 51, 0x9ca6ba, ((column, 0xd5d4cc, 110), (plant, 0x7a9a78, 80), (chest, 0x80563a, 56), (coins, 0xb9c0c8, 52))), dome=(False, True), castle=treasury, field=vault, guard=(padlock, padlock), sides={
         "Bottom": (0xffb914, gram, quarter, half, ingot), "Top": (0x14803f, banknote, bundle, money_bag, safe)}),
 }
 

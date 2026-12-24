@@ -162,6 +162,19 @@ def guard(c):
     return body(grey) + arm(grey, 1, .2) + arm(grey, -1) + great_helm(grey) + spear(long=2.0)
 
 
+def greyed(parts):
+    """Guards keep only a third of their colour, so they step back behind the viewers' units."""
+    return [(v, f, col if np.allclose(col, DARK) else col * .4 + rgb(0x8d929c) * .6) for v, f, col in parts]
+
+
+def masked_guard(hat):
+    """A guard under the hat of its own side; mail hides the face."""
+    def unit(c):
+        mask = [(*cone(.47, .37, .56, (0, 0, 1.2), n=8), STEEL * .85), (*box(.52, .07, .1, (0, .37, 1.52)), DARK)]
+        return greyed(body(c) + arm(c, 1, .2) + arm(c, -1) + hat(c) + spear(long=2.0)) + mask
+    return unit
+
+
 def rider(c, hat, coat, weapon):
     h = [(*cone(.52, .46, 1.7, (0, -.85, 1.05), turn("x", -math.pi / 2), n=7), coat)]
     h += [(*cone(.17, .12, .95, (s * .3, y, 0), n=5), coat * .78) for s in (-1, 1) for y in (-.65, .65)]
@@ -339,7 +352,7 @@ def field(base, seed, path, props=()):
 THEMES = {
     "BlueRed": dict(ground=(0x7fbf5f, 11, 0xc9c17c, ((pine, 0x3f8f4e, 120), (pine, 0x4ca052, 95), (tree, 0x5bb04a, 105), (rock, 0x9aa3a8, 42), (bush, 0x58a848, 40))), dome=(False, False), sides={
         "Bottom": (0x2f7df6, soldier, archer, knight, giant), "Top": (0xea4040, soldier, archer, knight, giant)}),
-    "OttomanSeljuk": dict(ground=(0xcdb478, 5, 0xe6d6a4, ((tent, 0xb9853f, 95), (dry_tree, 0x8c9a4a, 95), (rock, 0xb09a78, 46), (rock, 0x9c8768, 34), (bush, 0xa3a35a, 36))), dome=(False, True), sides={
+    "OttomanSeljuk": dict(ground=(0xcdb478, 5, 0xe6d6a4, ((tent, 0xb9853f, 95), (dry_tree, 0x8c9a4a, 95), (rock, 0xb09a78, 46), (rock, 0x9c8768, 34), (bush, 0xa3a35a, 36))), guard=(masked_guard(helmet), masked_guard(bork)), dome=(False, True), sides={
         "Bottom": (0x12b9c4, gulam, seljuk_archer, atli, eagle), "Top": (0xd62828, yeniceri, tufekci, sipahi, cannon)}),
 }
 UNITS = (("Soldier", 160), ("Archer", 170), ("Knight", 230), ("Giant", 400))
@@ -360,7 +373,7 @@ def main():
             for (kind, size), unit in zip(UNITS, units):
                 turned, pitch = getattr(unit, "view", (1, .42))
                 row.append((kind, render(unit(c), size, yaw * turned, pitch)))
-            row.append(("Guard", render(guard(c), 140, yaw, .42)))
+            row.append(("Guard", render(theme.get("guard", (guard, guard))[k](c), 140, yaw, .42)))
             row.append(("Castle", render(theme.get("castle", castle)(c, theme["dome"][k]), 1440, 0, .3)))
             for kind, picture in row: picture.save(folder / f"{side}{kind}.png")
             made.append(row)
