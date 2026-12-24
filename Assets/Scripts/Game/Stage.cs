@@ -9,7 +9,7 @@ namespace MaviKirmizi
         public const float Width = 1080f, Height = 1920f, PixelsPerUnit = 100f;
 
         // Sorting orders, back to front.
-        public const int Ground = 0, Castles = 10, Shadows = 50, Units = 100, Effects = 2100, Names = 2200, Hud = 4300, Overlay = 4400;
+        public const int Ground = 0, Castles = 10, Shadows = 50, Units = 100, Bars = 2050, Effects = 2100, Names = 2200, Hud = 4300, Overlay = 4400;
 
         public static Vector3 ToWorld(float x, float y) =>
             new Vector3((x - Width / 2f) / PixelsPerUnit, (Height / 2f - y) / PixelsPerUnit, 0f);

@@ -45,6 +45,9 @@ namespace MaviKirmizi
 
         public int VisibleUnits => _views.Count;
 
+        /// <summary>A unit without a bow lands a blow.</summary>
+        public event System.Action<Unit> Struck;
+
         public void Sync(float dt)
         {
             foreach (Unit u in _battle.Units) if (_views.TryGetValue(u, out View v)) Place(u, v, dt);
@@ -94,10 +97,8 @@ namespace MaviKirmizi
             bool hurt = u.Health < u.MaxHealth;
             v.BarBack.enabled = v.BarFill.enabled = hurt;
             if (!hurt) return;
-            v.BarBack.sortingOrder = Stage.Units + depth + 1;
-            v.BarFill.sortingOrder = Stage.Units + depth + 2;
             float width = 2f * r / Stage.PixelsPerUnit, share = Mathf.Clamp01(u.Health / u.MaxHealth);
-            v.BarFill.transform.localScale = new Vector3(width * share, 0.07f, 1f);
+            v.BarFill.transform.localScale = new Vector3(width * share, 0.06f, 1f);
             v.BarFill.transform.localPosition = new Vector3(-width * (1f - share) / 2f, v.BarBack.transform.localPosition.y, 0f);
         }
 
@@ -117,8 +118,10 @@ namespace MaviKirmizi
             v.LastY = u.Y;
             v.Shadow.transform.localPosition = new Vector3(0f, -r * 0.85f / Stage.PixelsPerUnit, 0f);
             v.Shadow.transform.localScale = Vector3.one * (2.1f * r * Growth(u) / Stage.PixelsPerUnit);
-            v.BarBack.transform.localPosition = new Vector3(0f, -(r + 8f) / Stage.PixelsPerUnit, 0f);
-            v.BarBack.transform.localScale = new Vector3(2f * r / Stage.PixelsPerUnit, 0.07f, 1f);
+            // Across the feet and in the colour of the side, so it is clear whose health it is.
+            v.BarBack.transform.localPosition = new Vector3(0f, -(MaviKirmizi.Theme.Feet * r - 2f) / Stage.PixelsPerUnit, 0f);
+            v.BarBack.transform.localScale = new Vector3((2f * r + 4f) / Stage.PixelsPerUnit, 0.1f, 1f);
+            v.BarFill.color = Color.Lerp(Palette.Of(u.Team), Color.white, 0.35f);
             v.Root.SetActive(true);
             Place(u, v, 0f);
         }
@@ -132,11 +135,10 @@ namespace MaviKirmizi
                 Root = root,
                 Shadow = Stage.Sprite(root.transform, _material, "Shadow", SpriteFactory.Shadow, Stage.Shadows),
                 Body = Stage.Sprite(root.transform, _material, "Body", null, Stage.Units),
-                BarBack = Stage.Sprite(root.transform, _material, "Bar back", SpriteFactory.Square, Stage.Units),
-                BarFill = Stage.Sprite(root.transform, _material, "Bar fill", SpriteFactory.Square, Stage.Units)
+                BarBack = Stage.Sprite(root.transform, _material, "Bar back", SpriteFactory.Square, Stage.Bars),
+                BarFill = Stage.Sprite(root.transform, _material, "Bar fill", SpriteFactory.Square, Stage.Bars + 1)
             };
             v.BarBack.color = Color.black;
-            v.BarFill.color = Palette.Hex(0x5fe06a);
             return v;
         }
 
@@ -161,6 +163,7 @@ namespace MaviKirmizi
 
         private void Strike(Unit u)
         {
+            if (u.Kind != UnitKind.Archer) Struck?.Invoke(u);
             float r = u.Stats.radius, y = u.Y + Battle.Forward(u.Team) * r * 1.2f;
             if (u.Stats.splashRadius > 0f)
             {
