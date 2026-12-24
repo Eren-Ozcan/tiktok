@@ -24,10 +24,10 @@ namespace MaviKirmizi
         private const float CalmLabels = 50f, FullLabels = 150f;
         private const float GroupDistance = 170f, CrowdedGroupDistance = 450f, CrowdedScale = 0.74f;
         // In a crowd every unit keeps its name, but only new ones and the top three stay bright, so a viewer finds a fresh gift.
-        private const float CrowdedAlpha = 0.6f, LineAlpha = 0.55f;
+        private const float CrowdedAlpha = 0.75f, LineAlpha = 0.55f;
         private const float NewUnitSeconds = 3f;
         // Names look for a place beside the units this near; further away nobody would find their unit.
-        private const float NearCost = 7f, HoldSeconds = 0.7f;
+        private const float NearCost = 4f, HoldSeconds = 1.5f;
         private const float TopEdge = 320f, BottomEdge = 1380f;
         private const int CellWidth = 9, CellHeight = 6; // 120 columns fit two 64-bit masks
 
@@ -127,7 +127,7 @@ namespace MaviKirmizi
         public void Sync(float dt)
         {
             _time += dt;
-            _glide = 1f - Mathf.Exp(-12f * dt);
+            _glide = 1f - Mathf.Exp(-18f * dt);
             // Slowly, so the letters do not pump when a few units fall.
             _crowd = Mathf.MoveTowards(_crowd, _style == NameStyle.Grouped ? Mathf.InverseLerp(CalmLabels, FullLabels, _labels.Count) : 0f, 0.5f * dt);
             foreach (Label l in _labels.Values) l.Used = false;
@@ -211,8 +211,8 @@ namespace MaviKirmizi
             foreach (List<Group> list in _groups.Values)
                 foreach (Group g in list)
                 {
-                    string name = Stage.Shorten(g.Lead.Owner, _crowd > 0.5f ? 9 : 12);
-                    Color color = Color.Lerp(Palette.Of(g.Lead.Team), Color.white, 0.62f);
+                    string name = Stage.Shorten(g.Lead.Owner, _crowd > 0.5f ? 11 : 12);
+                    Color color = Color.Lerp(Palette.Of(g.Lead.Team), Color.white, 0.82f); // a hint of the side; stronger colours fade on a pale ground
                     // In four steps, because every change of colour writes the letters again.
                     if (g.Youngest > NewUnitSeconds && !IsTopThree(g.Lead.OwnerId)) color.a = Mathf.Lerp(1f, CrowdedAlpha, Mathf.Round(_crowd * 4f) / 4f);
                     Place(g.Lead, g.Count > 1 ? name + " x" + g.Count : name, 28f, g.Giant ? 0 : 1, color, g.SumX / g.Units, g.Top);
@@ -311,7 +311,8 @@ namespace MaviKirmizi
         // A place near the unit that covers neither a name nor a unit.
         private bool TakeClearSpot(Label l)
         {
-            if (_style != NameStyle.Grouped) return false;
+            // In a full crowd there is no such place, and looking for one only makes the names jump.
+            if (_style != NameStyle.Grouped || _crowd > 0.5f) return false;
             if (TryTake(l, 0f, 0f, true) || TryTake(l, l.TargetX, l.TargetY, true)) return true;
             foreach (Vector2 s in _spots)
             {

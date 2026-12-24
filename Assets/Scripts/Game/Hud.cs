@@ -335,7 +335,7 @@ namespace MaviKirmizi
                         (string name, int likes) = _likes[team][0];
                         _likes[team].RemoveAt(0);
                         Fit(t, $"{Stage.Shorten(name, 12)} ♥{likes}", 24, 180);
-                        t.color = Palette.Hex(0xff9db0);
+                        t.color = Color.white;
                         _likeAge[team, i] = 0f;
                         _likeTimer[team] = 0.2f;
                         free = false;
