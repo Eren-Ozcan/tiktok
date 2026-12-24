@@ -35,9 +35,22 @@ namespace MaviKirmizi
         private readonly List<SpriteRenderer>[] _placeholderCastle = { new List<SpriteRenderer>(), new List<SpriteRenderer>() };
         private readonly SpriteRenderer[] _walls = new SpriteRenderer[Teams.Count], _castlePictures = new SpriteRenderer[Teams.Count];
         private readonly SpriteRenderer _background;
-        private readonly TextMeshPro _clock, _resultTitle, _resultSub, _howToJoin, _notice;
+        private readonly TextMeshPro _clock, _howToJoin, _notice;
+        private readonly SpriteRenderer[] _podium = new SpriteRenderer[3];
+        private static readonly int[] Medals = { 0xe0a92e, 0x9aa5b4, 0xb5713a };
+        private readonly ResultScreen _result;
+        private Theme _theme;
         private readonly SpriteRenderer[] _scorePlates = new SpriteRenderer[Teams.Count];
         private readonly Effects _effects;
+
+        // Likes: the name of whoever repairs a castle shows on its health bar, away from the names of the units.
+        private const float LikeSeconds = 1.3f;
+        private const int MaxWaitingLikes = 12;
+        private static readonly float[] LikePlaces = { 160f, 355f, 715f };
+        private readonly TextMeshPro[,] _likeTexts = new TextMeshPro[Teams.Count, 3];
+        private readonly float[,] _likeAge = new float[Teams.Count, 3];
+        private readonly List<(string Name, int Likes)>[] _likes = { new List<(string, int)>(), new List<(string, int)>() };
+        private readonly float[] _likeTimer = new float[Teams.Count];
 
         // Castles: shake and smoke.
         private readonly float[] _lastHealth = new float[Teams.Count], _shake = new float[Teams.Count], _smokeTimer = new float[Teams.Count];
@@ -52,8 +65,6 @@ namespace MaviKirmizi
         private readonly TextMeshPro _entranceName, _entranceUnit;
         private float _entranceAge = EntranceSeconds, _confettiLeft;
         private Color _confetti;
-        private readonly GameObject _banner;
-        private string _next = "";
 
         public Hud(Transform root, Material material, Match match, GameRules rules, Effects effects)
         {
@@ -83,12 +94,15 @@ namespace MaviKirmizi
             _sideNames[1] = Stage.Text(root, "Red name", 830, 203, 42, Color.white, Stage.Hud);
             _clock = Stage.Text(root, "Clock", 540, 150, 64, Color.white, Stage.Hud);
             for (int i = 0; i < MaxMessages; i++)
-                _messageTexts[i] = Stage.Text(root, "Message", 540, 800 + i * 50, 34, Color.white, Stage.Hud);
+                _messageTexts[i] = Stage.Text(root, "Message", 540, 1676 + i * 44, 32, Color.white, Stage.Hud); // below the battle, never on it
 
             _howToJoin = Stage.Text(root, "How to join", 540, 1492, 38, Color.white, Stage.Hud);
             Stage.Text(root, "How to help", 540, 1542, 32, Palette.Hex(0xffe9a8), Stage.Hud).text = "Hediye at, asker çıkar. Beğeni kaleni onarır.";
             for (int i = 0; i < _top.Length; i++)
-                _top[i] = Stage.Text(root, "Top " + (i + 1), 540, 1602 + i * 46, 34, Color.white, Stage.Hud);
+            {
+                _podium[i] = Stage.Panel(root, material, "Podium", 18 + i * 352, 1580, 340, 58, Palette.Hex(Medals[i]) * new Color(0.62f, 0.62f, 0.62f, 1f), Stage.Hud - 1);
+                _top[i] = Stage.Text(root, "Top " + (i + 1), 188 + i * 352, 1609, 32, Color.white, Stage.Hud);
+            }
 
             _notice = Stage.Text(root, "Notice", 540, 1445, 32, Color.white, Stage.Hud);
 
@@ -104,14 +118,10 @@ namespace MaviKirmizi
             match.Battle.Spawned += OnSpawned;
             match.Battle.Cleared += _entrances.Clear;
 
-            _banner = new GameObject("Result");
-            _banner.transform.SetParent(root, false);
-            Stage.Box(_banner.transform, material, "Shade", 0, 640, 1080, 440, new Color(0, 0, 0, 0.7f), Stage.Overlay);
-            _resultTitle = Stage.Text(_banner.transform, "Title", 540, 790, 96, Color.white, Stage.Overlay + 1);
-            _resultSub = Stage.Text(_banner.transform, "Countdown", 540, 950, 48, Color.white, Stage.Overlay + 1);
-            _banner.SetActive(false);
+            _result = new ResultScreen(root, material, match);
 
             match.Announced += OnAnnounced;
+            match.Liked += OnLiked;
             match.RoundEnded += OnRoundEnded;
         }
 
@@ -125,7 +135,7 @@ namespace MaviKirmizi
                 _walls[i].color = Palette.TeamDark[i];
                 _scorePlates[i].color = Color.Lerp(Palette.Of(t), Color.black, 0.18f);
                 Fit(_sideNames[i], _match.Sides[t].UpperName, 42, 360);
-                Fit(_castleNames[i], _match.Sides[t].UpperName, 38, 184);
+                Fit(_castleNames[i], _match.Sides[t].UpperName, 36, 168);
 
                 Sprite castle = theme.Look(t).castle;
                 foreach (SpriteRenderer part in _placeholderCastle[i]) part.enabled = castle == null;
@@ -135,8 +145,10 @@ namespace MaviKirmizi
             Fit(_howToJoin, $"Yoruma \"{_match.Sides[Team.Blue].MainWord}\" veya \"{_match.Sides[Team.Red].MainWord}\" yaz, savaşa katıl", 38, 1000);
             Fit(_notice, theme.notice ?? "", 32, 1040);
             _messages.Clear();
-            // During the break the banner still names the old winner, so say who fights next.
-            _next = _match.InIntermission ? $"Sıradaki: {_match.Sides[Team.Blue].UpperName} - {_match.Sides[Team.Red].UpperName}\n" : "";
+            foreach (List<(string, int)> waiting in _likes) waiting.Clear();
+            _theme = theme;
+            // During the break the screen still names the old winner, so say who fights next.
+            if (_match.InIntermission) _result.SetNext($"Sıradaki: {_match.Sides[Team.Blue].UpperName} - {_match.Sides[Team.Red].UpperName}");
         }
 
         private static void Fill(SpriteRenderer r, Sprite picture, float width, float height)
@@ -147,7 +159,7 @@ namespace MaviKirmizi
         }
 
         // Side names differ a lot in length, so long ones shrink instead of leaving their place.
-        private static void Fit(TextMeshPro t, string text, float size, float width)
+        internal static void Fit(TextMeshPro t, string text, float size, float width)
         {
             t.text = text;
             t.fontSize = size / 10f;
@@ -155,28 +167,29 @@ namespace MaviKirmizi
             if (wide > width) t.fontSize *= width / wide;
         }
 
-        // Written once at the end, because the theme may change during the break.
         private void OnRoundEnded(RoundResult result)
         {
-            _next = "";
             bool draw = result == RoundResult.Draw;
             Team winner = result == RoundResult.RedWins ? Team.Red : Team.Blue;
-            Fit(_resultTitle, draw ? "BERABERE" : _match.Sides[winner].UpperName + " KAZANDI", 96, 1000);
-            _resultTitle.color = draw ? Color.white : Palette.Light(winner);
+            _result.ShowResult(result, _theme);
             _confetti = draw ? Color.white : Palette.Of(winner); // the theme may change right after this
             _confettiLeft = 5f;
         }
 
         /// <summary>Replaces the title of the result, for a tournament.</summary>
-        public void ShowWinner(string title) => Fit(_resultTitle, title, 96, 1000);
+        public void ShowWinner(string title) => _result.SetTitle(title);
 
         /// <summary>A line above the countdown until the next round.</summary>
-        public void ShowNext(string line) => _next = line + "\n";
+        public void ShowNext(string line) => _result.SetNext(line);
+
+        /// <summary>The table of a tournament for the end of the break; null hides it.</summary>
+        public void ShowTable(Cup cup, Tournament tournament) => _result.SetTable(cup, tournament);
 
         public void Sync(float dt)
         {
             SyncCastles(dt);
             SyncEntrance(dt);
+            SyncLikes(dt);
             foreach (Team t in new[] { Team.Blue, Team.Red })
             {
                 int i = (int)t;
@@ -204,14 +217,13 @@ namespace MaviKirmizi
             for (int i = 0; i < _top.Length; i++)
             {
                 bool any = i < _match.Ranking.Count;
-                Set(_top[i], any ? $"{i + 1}. {Stage.Shorten(_match.Ranking[i].Name, 18)}  {_match.Ranking[i].Coins}" : "");
+                if (_podium[i].enabled != any) _podium[i].enabled = any;
+                string line = any ? $"{i + 1}. {Stage.Shorten(_match.Ranking[i].Name, 14)}  {_match.Ranking[i].Coins}" : "";
+                if (_top[i].text != line) Fit(_top[i], line, 32, 316);
                 if (any) _top[i].color = Palette.Light(_match.Ranking[i].Team);
             }
 
-            RoundResult result = _match.Battle.Result;
-            if (_banner.activeSelf != (result != RoundResult.None)) _banner.SetActive(result != RoundResult.None);
-            if (result == RoundResult.None) return;
-            Set(_resultSub, _next + "Yeni raund: " + Mathf.Max(0, Mathf.CeilToInt(_match.IntermissionLeft)));
+            _result.Sync(dt);
         }
 
         // A castle under attack trembles; below half health it smokes, close to the end it burns.
@@ -286,7 +298,7 @@ namespace MaviKirmizi
             }
             for (int i = 0; i < MaxMessages; i++)
             {
-                bool any = i < _messages.Count && !_match.InIntermission; // the result banner needs the space
+                bool any = i < _messages.Count;
                 Set(_messageTexts[i], any ? _messages[i].Text : "");
                 if (!any) continue;
                 Color c = Palette.Light(_messages[i].Team);
@@ -294,6 +306,50 @@ namespace MaviKirmizi
                 _messageTexts[i].color = c;
             }
         }
+
+        private void OnLiked(string name, Team team, int likes)
+        {
+            List<(string Name, int Likes)> waiting = _likes[(int)team];
+            for (int i = 0; i < waiting.Count; i++)
+            {
+                if (waiting[i].Name != name) continue;
+                waiting[i] = (name, waiting[i].Likes + likes);
+                return;
+            }
+            if (waiting.Count == MaxWaitingLikes) waiting.RemoveAt(0); // in a storm of likes the newest matter
+            waiting.Add((name, likes));
+        }
+
+        private void SyncLikes(float dt)
+        {
+            for (int team = 0; team < Teams.Count; team++)
+            {
+                _likeTimer[team] -= dt;
+                for (int i = 0; i < LikePlaces.Length; i++)
+                {
+                    TextMeshPro t = _likeTexts[team, i];
+                    _likeAge[team, i] += dt;
+                    bool free = _likeAge[team, i] >= LikeSeconds;
+                    if (free && _likeTimer[team] <= 0f && _likes[team].Count > 0)
+                    {
+                        (string name, int likes) = _likes[team][0];
+                        _likes[team].RemoveAt(0);
+                        Fit(t, $"{Stage.Shorten(name, 12)} ♥{likes}", 24, 180);
+                        t.color = Palette.Hex(0xff9db0);
+                        _likeAge[team, i] = 0f;
+                        _likeTimer[team] = 0.2f;
+                        free = false;
+                    }
+                    if (t.enabled == free) t.enabled = !free;
+                    if (free) continue;
+                    float age = _likeAge[team, i] / LikeSeconds;
+                    t.transform.localPosition = Stage.ToWorld(LikePlaces[i], LikeY((Team)team) + 8f * Mathf.Clamp01(1f - age * 6f));
+                    t.alpha = Mathf.Clamp01((1f - age) * 3f);
+                }
+            }
+        }
+
+        private static float LikeY(Team team) => Battle.CastleY(team) + (team == Team.Blue ? 75f : -111f);
 
         private void OnAnnounced(string text, Team team)
         {
@@ -314,7 +370,14 @@ namespace MaviKirmizi
             _castlePictures[i] = Stage.Sprite(_root, _material, "Castle picture", null, Stage.Castles + 4);
             _castlePictures[i].transform.localPosition = Stage.ToWorld(540, y - 22.5f);
             _castleHome[i] = _castlePictures[i].transform.localPosition;
-            _castleNames[i] = Stage.Text(_root, "Castle name", 540, y - 55, 38, Color.white, Stage.Castles + 5);
+            _castleNames[i] = Stage.Text(_root, "Castle name", 540, y - 46, 36, Color.white, Stage.Castles + 5);
+
+            for (int k = 0; k < LikePlaces.Length; k++)
+            {
+                _likeTexts[i, k] = Stage.Text(_root, "Like", LikePlaces[k], y, 24, Color.white, Stage.Hud + 3);
+                _likeTexts[i, k].enabled = false;
+                _likeAge[i, k] = LikeSeconds;
+            }
 
             float barTop = team == Team.Blue ? y + 58 : y - 128;
             Stage.Box(_root, _material, "Health back", 58, barTop - 2, 964, 38, new Color(0.07f, 0.08f, 0.11f, 0.9f), Stage.Hud);
@@ -335,7 +398,7 @@ namespace MaviKirmizi
         }
 
         // Rebuilding a text mesh costs time, so only do it when the text changes.
-        private static void Set(TextMeshPro t, string s)
+        internal static void Set(TextMeshPro t, string s)
         {
             if (t.text != s) t.text = s;
         }
