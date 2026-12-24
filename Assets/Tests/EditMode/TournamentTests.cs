@@ -102,6 +102,29 @@ namespace MaviKirmizi.Tests
             Assert.Throws<ArgumentException>(() => new Tournament(3, new TournamentState { draw = new[] { 0, 1, 2, -1 }, winners = new List<int> { 2 } }));
         }
 
+        [Test]
+        public void ADamagedFileContinuesFromTheVersionBefore()
+        {
+            Cup cup = Named("States");
+            var t = new Tournament(8, new Random(3));
+            CupStore.Save(cup, t);
+            for (int i = 0; i < 4; i++)
+            {
+                t.Report(t.Current.Top);
+                CupStore.Save(cup, t);
+            }
+            File.WriteAllText(CupStore.PathOf(cup), "\0\0\0");
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            Tournament loaded = CupStore.Load(cup);
+            Assert.AreEqual(3, loaded.State.winners.Count);
+            // Going on must not push the damaged file onto the good one.
+            loaded.Report(loaded.Current.Top);
+            CupStore.Save(cup, loaded);
+            Assert.AreEqual(4, CupStore.Load(cup).State.winners.Count);
+            File.WriteAllText(CupStore.PathOf(cup), "");
+            Assert.AreEqual(3, CupStore.Load(cup).State.winners.Count);
+        }
+
         [TestCase("States", 8)]
         [TestCase("Cities", 81)]
         public void CupsAreComplete(string file, int count)

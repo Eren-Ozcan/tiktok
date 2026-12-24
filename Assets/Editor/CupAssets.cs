@@ -33,7 +33,7 @@ namespace MaviKirmizi.EditorTools
             ("Timurid", 0x2fa84f, "Timur/Timurlu", "Bahadır,Okçu,Atlı,Savaş Fili"),
             ("Mamluk", 0xc23a8a, "Memlük", "Piyade,Okçu,Süvari,Mancınık"),
             ("Mughal", 0x7a3fd0, "Babür/Babürlü", "Piyade,Tüfekçi,Süvari,Zırhlı Fil"),
-            ("GoldenHorde", 0xf2b81e, "Altın Orda/Altınorda", "Nöker,Okçu,Atlı,Savaş Otağı")
+            ("GoldenHorde", 0xf2b81e, "Altın Orda/Altınorda/Altın Ordu", "Nöker,Okçu,Atlı,Savaş Otağı")
         };
 
         public static void AddMissing(GameConfig config)
