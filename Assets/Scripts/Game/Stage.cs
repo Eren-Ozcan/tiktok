@@ -11,6 +11,18 @@ namespace MaviKirmizi
         // Sorting orders, back to front.
         public const int Ground = 0, Castles = 10, Shadows = 50, Units = 100, Bars = 2050, Effects = 2100, Names = 2200, Hud = 4300, Overlay = 4400;
 
+        // TikTok draws its chips over the top and the chat over the lower third (docs/tiktok-live-layout.md), so the castles
+        // are drawn closer together than the rules have them. Only the drawing knows about it.
+        public const float RedCastleY = 398f, BlueCastleY = 1106f;
+        /// <summary>Nothing a viewer needs may be drawn above or below these lines.</summary>
+        public const float SafeTop = 130f, SafeBottom = 1280f;
+
+        /// <summary>Where a height of the rules is drawn.</summary>
+        public static float FieldY(float y) =>
+            RedCastleY + (y - Battle.RedCastleY) * (BlueCastleY - RedCastleY) / (Battle.BlueCastleY - Battle.RedCastleY);
+
+        public static float CastleY(Team team) => team == Team.Blue ? BlueCastleY : RedCastleY;
+
         public static Vector3 ToWorld(float x, float y) =>
             new Vector3((x - Width / 2f) / PixelsPerUnit, (Height / 2f - y) / PixelsPerUnit, 0f);
 

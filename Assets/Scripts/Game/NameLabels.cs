@@ -28,7 +28,7 @@ namespace MaviKirmizi
         private const float NewUnitSeconds = 3f;
         // Names look for a place beside the units this near; further away nobody would find their unit.
         private const float NearCost = 4f, HoldSeconds = 1.5f;
-        private const float TopEdge = 320f, BottomEdge = 1380f;
+        private const float TopEdge = Stage.RedCastleY - 70f, BottomEdge = Stage.BlueCastleY + 50f; // between the health bars
         private const int CellWidth = 9, CellHeight = 6; // 120 columns fit two 64-bit masks
 
         private sealed class Label
@@ -190,7 +190,7 @@ namespace MaviKirmizi
                 if (!_groups.TryGetValue(u.OwnerId, out List<Group> list)) _groups[u.OwnerId] = list = _freeLists.Count > 0 ? _freeLists.Pop() : new List<Group>();
                 Group home = null;
                 foreach (Group g in list)
-                    if (g.Lead.Team == u.Team && Mathf.Abs(g.Lead.X - u.X) < reach && Mathf.Abs(g.Lead.Y - u.Y) < reach) { home = g; break; }
+                    if (g.Lead.Team == u.Team && Mathf.Abs(g.Lead.X - u.X) < reach && Mathf.Abs(Stage.FieldY(g.Lead.Y) - Stage.FieldY(u.Y)) < reach) { home = g; break; }
                 if (home == null)
                 {
                     home = _freeGroups.Count > 0 ? _freeGroups.Pop() : new Group();
@@ -219,7 +219,7 @@ namespace MaviKirmizi
                 }
         }
 
-        private float TopOf(Unit u) => u.Y - Theme.Look(u.Team).TopOf(u.Kind, u.Stats.radius) * UnitViews.Growth(u);
+        private float TopOf(Unit u) => Stage.FieldY(u.Y) - Theme.Look(u.Team).TopOf(u.Kind, u.Stats.radius) * UnitViews.Growth(u);
 
         private bool IsTopThree(string ownerId)
         {
@@ -274,14 +274,14 @@ namespace MaviKirmizi
             System.Array.Clear(_right, 0, _right.Length);
             Overlapping = 0;
             // The names on the castles stay readable.
-            Reserve(_left, _right, 540f, Battle.RedCastleY - 46f, 200f, 40f);
-            Reserve(_left, _right, 540f, Battle.BlueCastleY - 46f, 200f, 40f);
+            Reserve(_left, _right, 540f, Stage.RedCastleY - 46f, 200f, 40f);
+            Reserve(_left, _right, 540f, Stage.BlueCastleY - 46f, 200f, 40f);
             System.Array.Clear(_bodyLeft, 0, _bodyLeft.Length);
             System.Array.Clear(_bodyRight, 0, _bodyRight.Length);
             foreach (Unit u in _match.Battle.Units)
             {
-                float r = u.Stats.radius, bodyTop = TopOf(u) + 4f;
-                Reserve(_bodyLeft, _bodyRight, u.X, (bodyTop + u.Y + r * 0.5f) / 2f, 1.7f * r, u.Y + r * 0.5f - bodyTop);
+                float r = u.Stats.radius, bodyTop = TopOf(u) + 4f, bodyLow = Stage.FieldY(u.Y) + r * 0.5f;
+                Reserve(_bodyLeft, _bodyRight, u.X, (bodyTop + bodyLow) / 2f, 1.7f * r, bodyLow - bodyTop);
             }
 
             foreach (Label l in _order)

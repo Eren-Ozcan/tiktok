@@ -42,7 +42,7 @@ namespace MaviKirmizi
             theme.bottom = Dress(looks[b].bottom, bottom);
             theme.top = Dress(looks[a].top, top);
             theme.background = background;
-            theme.notice = Line(t);
+            theme.cupLine = Line(t);
             return theme;
         }
 

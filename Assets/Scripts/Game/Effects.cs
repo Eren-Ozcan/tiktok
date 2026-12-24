@@ -36,8 +36,9 @@ namespace MaviKirmizi
         /// <summary>Off only while FrameProbe measures what the effects cost.</summary>
         public bool Enabled { get; set; } = true;
 
+        /// <summary>A shot comes in heights of the rules; everything else here takes stage pixels.</summary>
         public void Arrow(Shot s) =>
-            Add(Kind.Arrow, Stage.ToWorld(s.FromX, s.FromY - 20f), Stage.ToWorld(s.ToX, s.ToY - 15f), s.FromCastle ? 7f : 5f,
+            Add(Kind.Arrow, Stage.ToWorld(s.FromX, Stage.FieldY(s.FromY) - 20f), Stage.ToWorld(s.ToX, Stage.FieldY(s.ToY) - 15f), s.FromCastle ? 7f : 5f,
                 s.FromCastle ? 2f * ArrowSeconds : ArrowSeconds, Palette.Hex(s.FromCastle ? 0xffd84a : 0xfff3c4), 0f, 0f);
 
         public void Ring(float x, float y, float radius, Color color) => Add(Kind.Ring, Stage.ToWorld(x, y), Vector3.zero, radius, RingSeconds, color, 0f, 0f);

@@ -57,7 +57,7 @@ namespace MaviKirmizi
         {
             float r = u.Stats.radius;
             float lunge = u.Lunge * Battle.Forward(u.Team) * r * 0.35f;
-            v.Root.transform.localPosition = Stage.ToWorld(u.X, u.Y);
+            v.Root.transform.localPosition = Stage.ToWorld(u.X, Stage.FieldY(u.Y));
             float hop = 0f, lean = 0f;
             if (v.Ground > 0f && dt > 0f)
             {
@@ -154,9 +154,10 @@ namespace MaviKirmizi
             Release(u);
             bool giant = u.Kind == UnitKind.Giant;
             Color c = u.Kind == UnitKind.Guard ? Palette.TeamMuted[(int)u.Team] : Palette.Of(u.Team);
-            _effects.Ring(u.X, u.Y, u.Stats.radius, c);
-            _effects.Burst(u.X, u.Y, giant ? 16 : 5, giant ? 34f : 17f, giant ? 420f : 230f, c);
-            _effects.Smoke(u.X, u.Y, u.Stats.radius * 2f, new Color(1f, 1f, 1f, 0.55f));
+            float y = Stage.FieldY(u.Y);
+            _effects.Ring(u.X, y, u.Stats.radius, c);
+            _effects.Burst(u.X, y, giant ? 16 : 5, giant ? 34f : 17f, giant ? 420f : 230f, c);
+            _effects.Smoke(u.X, y, u.Stats.radius * 2f, new Color(1f, 1f, 1f, 0.55f));
         }
 
         private void OnShot(Shot s) => _effects.Arrow(s);
@@ -164,7 +165,7 @@ namespace MaviKirmizi
         private void Strike(Unit u)
         {
             if (u.Kind != UnitKind.Archer) Struck?.Invoke(u);
-            float r = u.Stats.radius, y = u.Y + Battle.Forward(u.Team) * r * 1.2f;
+            float r = u.Stats.radius, y = Stage.FieldY(u.Y) + Battle.Forward(u.Team) * r * 1.2f;
             if (u.Stats.splashRadius > 0f)
             {
                 _effects.Ring(u.X, y, u.Stats.splashRadius * 0.55f, new Color(1f, 0.9f, 0.6f, 0.8f));

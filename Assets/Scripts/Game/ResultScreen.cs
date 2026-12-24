@@ -7,9 +7,11 @@ namespace MaviKirmizi
     /// <summary>What viewers see between two rounds: the winner first, then in a tournament the table with the next match.</summary>
     public sealed class ResultScreen
     {
-        private const float Top = 470f, Height = 740f;
+        // Covers the field and the lower castle, but not its health bar.
+        private const float Top = 458f, Height = 696f;
+        private const float PictureY = Top + 318f;
         private const int Rows = 8;
-        private const float FirstRow = 648f, RowStep = 57f;
+        private const float FirstRow = Top + 166f, RowStep = 56f;
         /// <summary>The table takes over for the last seconds of the break.</summary>
         private const float TableSeconds = 4.5f;
 
@@ -38,11 +40,11 @@ namespace MaviKirmizi
             _root = Child(parent, "Result");
             Stage.Box(_root.transform, material, "Shade", 0, Top, 1080, Height, new Color(0.04f, 0.05f, 0.08f, 0.8f), Stage.Overlay);
             _band = Stage.Box(_root.transform, material, "Band", 0, Top, 1080, 10, Color.white, Stage.Overlay + 1);
-            _countdown = Stage.Text(_root.transform, "Countdown", 540, 1168, 40, Palette.Hex(0xffe9a8), Stage.Overlay + 6);
+            _countdown = Stage.Text(_root.transform, "Countdown", 540, Top + 654f, 40, Palette.Hex(0xffe9a8), Stage.Overlay + 6);
 
             _winnerPage = Child(_root.transform, "Winner");
             _rayCentre = Child(_winnerPage.transform, "Rays").transform;
-            _rayCentre.localPosition = Stage.ToWorld(540, 805);
+            _rayCentre.localPosition = Stage.ToWorld(540, PictureY);
             for (int i = 0; i < _rays.Length; i++)
             {
                 _rays[i] = Stage.Sprite(_rayCentre, material, "Ray", SpriteFactory.Square, Stage.Overlay + 1);
@@ -53,12 +55,12 @@ namespace MaviKirmizi
                 _rays[i].transform.localScale = new Vector3(1.5f, 0.2f, 1f);
             }
             _picture = Stage.Sprite(_winnerPage.transform, material, "Winner picture", null, Stage.Overlay + 3);
-            _title = Stage.Text(_winnerPage.transform, "Title", 540, 560, 92, Color.white, Stage.Overlay + 6);
-            _hero = Stage.Text(_winnerPage.transform, "Hero", 540, 1024, 44, Palette.Hex(0xffd84a), Stage.Overlay + 6);
-            _next = Stage.Text(_winnerPage.transform, "Next", 540, 1098, 44, Color.white, Stage.Overlay + 6);
+            _title = Stage.Text(_winnerPage.transform, "Title", 540, Top + 84f, 92, Color.white, Stage.Overlay + 6);
+            _hero = Stage.Text(_winnerPage.transform, "Hero", 540, Top + 520f, 44, Palette.Hex(0xffd84a), Stage.Overlay + 6);
+            _next = Stage.Text(_winnerPage.transform, "Next", 540, Top + 588f, 44, Color.white, Stage.Overlay + 6);
 
             _tablePage = Child(_root.transform, "Table");
-            _tableTitle = Stage.Text(_tablePage.transform, "Stage", 540, 556, 64, Color.white, Stage.Overlay + 6);
+            _tableTitle = Stage.Text(_tablePage.transform, "Stage", 540, Top + 82f, 64, Color.white, Stage.Overlay + 6);
             for (int i = 0; i < Rows; i++) _rows[i] = BuildRow(material, i);
             _root.SetActive(false);
         }
@@ -82,9 +84,9 @@ namespace MaviKirmizi
             if (shown)
             {
                 Rect r = _picture.sprite.rect;
-                _pictureScale = Mathf.Min(330f / r.height, 460f / r.width) * _picture.sprite.pixelsPerUnit / Stage.PixelsPerUnit;
+                _pictureScale = Mathf.Min(320f / r.height, 460f / r.width) * _picture.sprite.pixelsPerUnit / Stage.PixelsPerUnit;
                 // Pictures stand on their bottom edge.
-                _picture.transform.localPosition = Stage.ToWorld(540, 805f + r.height * _pictureScale * Stage.PixelsPerUnit / _picture.sprite.pixelsPerUnit / 2f);
+                _picture.transform.localPosition = Stage.ToWorld(540, PictureY + r.height * _pictureScale * Stage.PixelsPerUnit / _picture.sprite.pixelsPerUnit / 2f);
             }
             _hasTable = false;
             _age = 0f;

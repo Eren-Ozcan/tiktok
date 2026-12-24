@@ -68,6 +68,8 @@ namespace MaviKirmizi
         public Sprite background;
         [Tooltip("Always on screen while this theme runs, for example a legal notice. Empty: nothing.")]
         public string notice;
+        /// <summary>Where a tournament stands; only the themes a cup makes have it.</summary>
+        [System.NonSerialized] public string cupLine;
 
         public SideLook Look(Team team) => team == Team.Blue ? bottom : top;
         public Sides ToSides() => new Sides(bottom.ToSide(), top.ToSide());
