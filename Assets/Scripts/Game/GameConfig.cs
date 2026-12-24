@@ -13,5 +13,6 @@ namespace MaviKirmizi
         public NameStyle nameStyle = NameStyle.Grouped;
         [Tooltip("Unlit sprite material; the stage has no 2D lights.")]
         public Material spriteMaterial;
+        public SoundSet sounds;
     }
 }

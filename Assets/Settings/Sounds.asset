@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2017473fccda7744c8ddf6eb48150716, type: 3}
+  m_Name: Sounds
+  m_EditorClassIdentifier: MaviKirmizi.Game::MaviKirmizi.SoundSet
+  sword: {fileID: 8300000, guid: 6cd89287ca7cb434aa361d1d9243c79b, type: 3}
+  arrow: {fileID: 8300000, guid: 745729d6ef0b21d47a2f7f2c6fefc6ad, type: 3}
+  appear: {fileID: 8300000, guid: 981cff55d945db248a62b98f0a23cb1c, type: 3}
+  fall: {fileID: 8300000, guid: f01bf45911f7bd148a3328c8c32f359b, type: 3}
+  giant: {fileID: 8300000, guid: 9d62b1452f2fe284aba9af358c29805f, type: 3}
+  castle: {fileID: 8300000, guid: 468939f5af9800d4e8c1d1d53de9f6f7, type: 3}
+  alarm: {fileID: 8300000, guid: 50f7cdb348dd7164f9d89435503fa813, type: 3}
+  start: {fileID: 8300000, guid: da5f791b1fdcb2148a73ffac97b2bc40, type: 3}
+  win: {fileID: 8300000, guid: 0444cd93f599d35468bf3f82606db9dc, type: 3}
+  draw: {fileID: 8300000, guid: d6912eabdb86cbd4dbc4966a6aa07417, type: 3}
+  join: {fileID: 8300000, guid: 00eec834c337a744a85cfe27216e7530, type: 3}

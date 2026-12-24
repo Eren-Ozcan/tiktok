@@ -19,12 +19,16 @@ namespace MaviKirmizi
                 _visible = !_visible;
                 Event.current.Use();
             }
-            if (_runner.Started && !_visible) return;
+            if (_runner.Started && !_visible)
+            {
+                _askDraw = false; // the second click must follow the first
+                return;
+            }
 
             float scale = Mathf.Max(0.5f, Screen.height / 1100f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             // Beside the test panel, which takes the left edge.
-            GUILayout.BeginArea(new Rect(226, 8, 300, 104 + (_runner.Themes.Count + _runner.Cups.Count) * 40 + (_runner.Cup != null ? 300 : 0)), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(226, 8, 300, 150 + (_runner.Themes.Count + _runner.Cups.Count) * 40 + (_runner.Cup != null ? 300 : 0)), GUI.skin.box);
             GUILayout.Label(!_runner.Started ? "Tema seç, savaş başlasın"
                 : _runner.PendingTheme != null ? "Raund bitince: " + _runner.PendingTheme.title
                 : _runner.PendingCup != null ? "Raund bitince: " + _runner.PendingCup.title
@@ -53,6 +57,8 @@ namespace MaviKirmizi
                 GUI.backgroundColor = old;
             }
             if (_runner.Cup != null) Table();
+            GUILayout.Label($"Ses: %{Mathf.RoundToInt(_runner.Sounds.Volume * 100f)}");
+            _runner.Sounds.Volume = GUILayout.HorizontalSlider(_runner.Sounds.Volume, 0f, 1f);
             if (_runner.Started) GUILayout.Label("M: menüyü gizle / göster");
             GUILayout.EndArea();
         }

@@ -19,6 +19,7 @@ namespace MaviKirmizi
         private Hud _hud;
         private Effects _effects;
         public Effects Effects => _effects;
+        public Sounds Sounds { get; private set; }
         private float _pending;
 
         public Match Match { get; private set; }
@@ -62,12 +63,16 @@ namespace MaviKirmizi
             _hud = new Hud(NewChild("Hud"), config.spriteMaterial, Match, config.rules, _effects);
             _units = new UnitViews(NewChild("Units"), config.spriteMaterial, Match.Battle, _effects);
             _names = new NameLabels(NewChild("Names"), config.spriteMaterial, Match, config.nameStyle);
+            Sounds = new Sounds(gameObject, config.sounds, Match, _units, config.rules.castleHealth);
             ApplyTheme(config.themes[0]);
             Match.RoundEnded += result =>
             {
+                // Finishing a tournament match dresses the next one, which forgets what is pending.
+                Theme theme = PendingTheme;
+                Cup cup = PendingCup;
                 if (Cup != null) FinishMatch(result);
-                if (PendingTheme != null) LeaveCupFor(PendingTheme);
-                else if (PendingCup != null) StartCup(PendingCup);
+                if (theme != null) LeaveCupFor(theme);
+                else if (cup != null) StartCup(cup);
             };
             gameObject.AddComponent<ThemeMenu>();
             // Tests and measurements have nobody to answer the menu.
@@ -114,6 +119,7 @@ namespace MaviKirmizi
             Cup = null;
             Tournament = null;
             ApplyTheme(theme);
+            _hud.ShowTable(null, null);
         }
 
         private void StartCup(Cup cup)
@@ -135,7 +141,8 @@ namespace MaviKirmizi
         {
             if (result == RoundResult.Draw)
             {
-                _hud.ShowNext("Berabere: aynı maç tekrar oynanır");
+                _hud.ShowNext("Aynı maç tekrar oynanır");
+                _hud.ShowTable(Cup, Tournament);
                 return;
             }
             Pairing p = Tournament.Current;
@@ -154,6 +161,7 @@ namespace MaviKirmizi
             Theme old = _matchTheme;
             _matchTheme = Cup.MakeTheme(Tournament);
             ApplyTheme(_matchTheme);
+            _hud.ShowTable(Cup, Tournament);
             if (old != null) Destroy(old);
         }
 
@@ -184,6 +192,7 @@ namespace MaviKirmizi
             _effects.Sync(dt);
             _names.Sync(dt);
             _hud.Sync(dt);
+            if (Started) Sounds.Sync();
             FitCamera();
         }
 
