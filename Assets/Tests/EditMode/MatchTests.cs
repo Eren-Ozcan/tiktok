@@ -229,6 +229,100 @@ namespace MaviKirmizi.Tests
             Assert.AreEqual(1, announced);
         }
 
+        [TestCase(Team.Red, 1440f)]
+        [TestCase(Team.Blue, 280f)]
+        public void AUnitPushedPastTheCastleComesBack(Team team, float y)
+        {
+            var m = new Match(new GameRules { guardsPerWave = 0 }, 1);
+            Unit knight = m.Battle.Spawn(UnitKind.Knight, team, "K");
+            knight.Y = y;
+            Run(m, 5f);
+            Assert.Less(m.Battle.CastleHealth(Teams.Other(team)), new GameRules().castleHealth);
+            Assert.Less(System.Math.Abs(knight.Y - Battle.CastleY(Teams.Other(team))), 120f);
+        }
+
+        [Test]
+        public void AFallenCastleIsNotRepaired()
+        {
+            var m = new Match(new GameRules(), 1);
+            m.Handle(LiveEvent.Chat("b", "B", "mavi"));
+            m.Battle.GiveUp(Team.Blue);
+            m.Handle(LiveEvent.Like("b", "B", 100));
+            m.Step(Tick);
+            Assert.AreEqual(RoundResult.RedWins, m.Battle.Result);
+        }
+
+        [Test]
+        public void OneBrokenGiftDoesNotBreakTheLine()
+        {
+            var m = new Match(new GameRules(), 1);
+            m.Handle(LiveEvent.Chat("a", "A", "mavi"));
+            m.Handle(LiveEvent.Chat("b", "B", "mavi"));
+            m.Handle(LiveEvent.Gift("a", "A", "Gül", 1, int.MaxValue));
+            m.Handle(LiveEvent.Gift("b", "B", "Gül", 1, 500));
+            Run(m, 5f);
+            Assert.That(m.Waiting(Team.Blue), Is.InRange(1000, 20000));
+            Assert.IsTrue(m.Battle.Units.Any(u => u.OwnerId == "b"));
+        }
+
+        [Test]
+        public void ARestartGivesOnlyOneFreeSoldier()
+        {
+            var m = new Match(new GameRules { guardsPerWave = 0, maxUnitsPerTeam = 1 }, 1);
+            m.Handle(LiveEvent.Chat("a", "A", "mavi"));
+            Run(m, 0.5f);
+            m.Handle(LiveEvent.Chat("b", "B", "mavi"));
+            m.RestartRound();
+            m.Handle(LiveEvent.Chat("b", "B", "mavi"));
+            Run(m, 0.5f);
+            Assert.AreEqual(1, m.Battle.UnitCount(Team.Blue) + m.Waiting(Team.Blue));
+        }
+
+        [TestCase("Ayşe", "Ayşe")]
+        [TestCase("  çok \n boşluk ", "çok boşluk")]
+        [TestCase("\u200b\u3164\u2800\0", "user7")]
+        [TestCase("Ali\u2028Veli\u202e", "Ali Veli")]
+        [TestCase("👨\u200d👩 민준", "👨\u200d👩 민준")]
+        [TestCase(null, "user7")]
+        public void NicknamesAlwaysShowSomethingOnOneLine(string nickname, string shown)
+        {
+            var m = new Match(new GameRules { guardsPerWave = 0 }, 1);
+            m.Handle(LiveEvent.Chat("user7", nickname, "mavi"));
+            Run(m, 0.1f);
+            Assert.AreEqual(shown, m.Battle.Units[0].Owner);
+        }
+
+        [Test]
+        public void TheRankingFollowsAChangeOfSides()
+        {
+            var m = new Match(new GameRules(), 1);
+            m.Handle(LiveEvent.Chat("a", "A", "mavi"));
+            m.Handle(LiveEvent.Gift("a", "A", "Gül", 1, 5));
+            m.Handle(LiveEvent.Chat("a", "A", "kırmızı"));
+            Assert.AreEqual(Team.Red, m.Ranking[0].Team);
+        }
+
+        [Test]
+        public void LikesNameTheirViewer()
+        {
+            var m = new Match(new GameRules(), 1);
+            string heard = "";
+            m.Liked += (name, team, likes) => heard += $"{name} {team} {likes};";
+            m.Handle(LiveEvent.Like("a", "Ayşe", 5)); // no side yet
+            m.Handle(LiveEvent.Chat("a", "Ayşe", "mavi"));
+            m.Handle(LiveEvent.Like("a", "Ayşe", 15));
+            Assert.AreEqual("Ayşe Blue 15;", heard);
+        }
+
+        [Test]
+        public void TheNameOnTheCastleWorksInTheChat()
+        {
+            var sides = new Sides(new Side("Sarı-Lacivert", new[] { "lacivert" }, new[] { "1", "2", "3", "4" }), new Side("Sarı-Kırmızı", new[] { "kırmızı" }, new[] { "1", "2", "3", "4" }));
+            Assert.IsTrue(sides.TryParse("SARI KIRMIZI!", out Team team) && team == Team.Red);
+            Assert.IsTrue(sides.TryParse("sarı-lacivert", out team) && team == Team.Blue);
+            Assert.IsFalse(sides.TryParse("sarı", out _));
+        }
+
         [Test]
         public void EmptyStreamStillFinishesItsRound()
         {

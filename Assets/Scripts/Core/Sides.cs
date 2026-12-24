@@ -24,6 +24,7 @@ namespace MaviKirmizi
                 if (f.Length > 0) folded.Add(f);
             }
             if (folded.Count == 0) throw new ArgumentException(name + " needs a word for the chat.");
+            folded.Add(SideParser.Fold(name)); // what stands on the castle works too
             _words = folded.ToArray();
             MainWord = words[0];
         }

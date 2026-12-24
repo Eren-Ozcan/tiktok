@@ -5,7 +5,7 @@ namespace MaviKirmizi
 {
     public sealed class Contributor
     {
-        public string Name;
+        public string UserId, Name;
         public Team Team;
         public long Coins;
         internal int Place; // index in the ranking
@@ -31,6 +31,9 @@ namespace MaviKirmizi
             public bool Paid;
         }
 
+        /// <summary>Far above any real gift. One broken event must not fill the line for the rest of the stream.</summary>
+        private const int MaxRepeat = 10000;
+
         private readonly GameRules _rules;
         private readonly Random _random;
         private readonly Dictionary<string, Viewer> _viewers = new Dictionary<string, Viewer>();
@@ -49,6 +52,8 @@ namespace MaviKirmizi
 
         /// <summary>Text to show, and the side it belongs to.</summary>
         public event Action<string, Team> Announced;
+        /// <summary>Name, side and number of likes that repaired a castle.</summary>
+        public event Action<string, Team, int> Liked;
         public event Action<RoundResult> RoundEnded;
 
         public Match(GameRules rules, int seed, Sides sides = null)
@@ -97,19 +102,22 @@ namespace MaviKirmizi
             if (string.IsNullOrEmpty(e.UserId) || e.IsUnfinishedStreak) return;
             if (!_viewers.TryGetValue(e.UserId, out Viewer viewer))
                 _viewers[e.UserId] = viewer = new Viewer();
-            viewer.Name = string.IsNullOrWhiteSpace(e.Nickname) ? e.UserId : e.Nickname;
+            viewer.Name = Nicknames.Clean(e.Nickname, e.UserId);
             viewer.LastSeen = _clock;
 
             switch (e.Kind)
             {
                 case LiveEventKind.Chat:
-                    if (Sides.TryParse(e.Comment, out Team side)) Join(viewer, side);
+                    if (Sides.TryParse(e.Comment, out Team side)) Join(e.UserId, viewer, side);
                     break;
                 case LiveEventKind.Like:
-                    if (viewer.HasTeam) Battle.Repair(viewer.Team, Math.Max(1, e.LikeCount) * _rules.healthPerLike);
+                    if (!viewer.HasTeam) break;
+                    int likes = Math.Max(1, e.LikeCount);
+                    Battle.Repair(viewer.Team, likes * _rules.healthPerLike);
+                    if (!InIntermission) Liked?.Invoke(viewer.Name, viewer.Team, likes);
                     break;
                 case LiveEventKind.Gift:
-                    Gift(e.UserId, viewer, Math.Max(1, e.Coins), Math.Max(1, e.RepeatCount), e.GiftName);
+                    Gift(e.UserId, viewer, Math.Max(1, e.Coins), Math.Min(MaxRepeat, Math.Max(1, e.RepeatCount)), Nicknames.Clean(e.GiftName, "hediye"));
                     break;
             }
         }
@@ -152,17 +160,22 @@ namespace MaviKirmizi
         }
 
         /// <summary>Drops the current round without a winner.</summary>
-        public void RestartRound() => NextRound();
+        public void RestartRound()
+        {
+            DropFreeSoldiers(); // they are given again
+            NextRound();
+        }
 
-        private void Join(Viewer viewer, Team side)
+        private void Join(string userId, Viewer viewer, Team side)
         {
             bool changed = !viewer.HasTeam || viewer.Team != side;
             viewer.HasTeam = true;
             viewer.Team = side;
+            if (_contributors.TryGetValue(userId, out Contributor c)) c.Team = side;
             if (changed) Announced?.Invoke(viewer.Name + ": " + Sides[side].UpperName + " tarafında", side);
             if (viewer.FreeSoldierRound == CurrentRound) return;
             viewer.FreeSoldierRound = CurrentRound;
-            Enqueue(side, new Order { Kind = UnitKind.Soldier, Owner = viewer.Name, Count = 1 });
+            Enqueue(side, new Order { Kind = UnitKind.Soldier, UserId = userId, Owner = viewer.Name, Count = 1 });
         }
 
         private void Gift(string userId, Viewer viewer, int coins, int count, string giftName)
@@ -178,14 +191,14 @@ namespace MaviKirmizi
             if (InIntermission && !_rankingIsForNextRound) ClearRanking();
             if (!_contributors.TryGetValue(userId, out Contributor c))
             {
-                _contributors[userId] = c = new Contributor { Place = _ranking.Count };
+                _contributors[userId] = c = new Contributor { UserId = userId, Place = _ranking.Count };
                 _ranking.Add(c);
             }
             c.Name = viewer.Name;
             c.Team = viewer.Team;
             c.Coins += (long)coins * count;
             MoveUp(c);
-            Announced?.Invoke($"{viewer.Name}: {(string.IsNullOrEmpty(giftName) ? "hediye" : giftName)} x{count}, {Sides[viewer.Team].UnitName(kind)}", viewer.Team);
+            Announced?.Invoke($"{viewer.Name}: {giftName} x{count}, {Sides[viewer.Team].UnitName(kind)}", viewer.Team);
         }
 
         // Only this contributor gained coins, so the rest of the list is still in order.
@@ -284,7 +297,7 @@ namespace MaviKirmizi
                 orders.RemoveFirst();
                 Order order = node.Value;
                 int size = IsMerging(team) ? Math.Max(1, Math.Min(order.Count, _rules.mergeLimit)) : 1;
-                Battle.Spawn(order.Kind, team, order.Owner, size);
+                Battle.Spawn(order.Kind, team, order.Owner, size, order.UserId);
                 _waiting[(int)team, (int)order.Kind] -= size;
                 order.Count -= size;
                 if (order.Count <= 0)

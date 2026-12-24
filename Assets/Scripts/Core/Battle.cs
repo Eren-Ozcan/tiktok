@@ -11,6 +11,8 @@ namespace MaviKirmizi
         public UnitStats Stats;
         /// <summary>Null for guards.</summary>
         public string Owner;
+        /// <summary>Tells viewers with the same nickname apart. Null for guards.</summary>
+        public string OwnerId;
         /// <summary>How many sent units came out as this one; their health and damage are added up.</summary>
         public int Size;
         public float X, Y;
@@ -113,14 +115,15 @@ namespace MaviKirmizi
 
         public void Repair(Team team, float amount)
         {
-            if (Result != RoundResult.None || amount <= 0f) return;
+            // A castle that fell during this step stays fallen.
+            if (Result != RoundResult.None || amount <= 0f || _castle[(int)team] <= 0f) return;
             _castle[(int)team] = Math.Min(_rules.castleHealth, _castle[(int)team] + amount);
         }
 
         /// <summary>Ends the round at the next step, for the test panel.</summary>
         public void GiveUp(Team team) => _castle[(int)team] = 0f;
 
-        public Unit Spawn(UnitKind kind, Team team, string owner, int size = 1)
+        public Unit Spawn(UnitKind kind, Team team, string owner, int size = 1, string ownerId = null)
         {
             Unit u = _pool.Count > 0 ? _pool.Pop() : new Unit();
             u.Id = _nextId++;
@@ -128,6 +131,7 @@ namespace MaviKirmizi
             u.Kind = kind;
             u.Stats = _rules.Stats(kind);
             u.Owner = owner;
+            u.OwnerId = ownerId ?? owner;
             u.Size = size;
             u.X = 120f + (float)_random.NextDouble() * (Width - 240f);
             u.Y = CastleY(team) + Forward(team) * SpawnOffset;
@@ -194,7 +198,8 @@ namespace MaviKirmizi
             }
             else
             {
-                float dx = 0f, dy = Forward(u.Team);
+                // Towards the castle, not simply forward: a crowd can push a unit past it.
+                float dx = 0f, dy = Math.Sign(castleY - u.Y);
                 if (target != null && gap < _rules.aggroRange)
                 {
                     float d = Math.Max(1f, Distance(target.X - u.X, target.Y - u.Y));
