@@ -31,6 +31,7 @@ Never edit VISION.md without the user's approval; update this summary in the sam
 - Try balance numbers in seconds, without Unity: `dotnet run -c Release --project Tools/BalanceSim -- rounds=400 every=0.45,1,2 castleHealth=7500`. Keep the defaults in `GameRules.cs` and `GameConfig.asset` equal.
 - Load on the rules: `dotnet run -c Release --project Tools/LoadTest -- [1-6] [merge limit, 0 = off]`; load on a build: `MaviKirmiziSavas.exe -measure report.txt`.
 - Theme pictures: `python Tools/ArtRender/render.py [theme]` (first two themes), `cups.py [States|Cities] [look]` (tournaments) or `more_themes.py [theme] --sheet Screenshots/sheet.png` writes `Assets/Art/<theme>/`; the next command links new files to the theme.
+- Sounds: `python Tools/Sounds/make.py` writes `Assets/Audio/*.wav`.
 - Rebuild scene and config if missing: `-executeMethod MaviKirmizi.EditorTools.ProjectSetup.Run -quit`
 
 ## Store images

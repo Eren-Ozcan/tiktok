@@ -18,7 +18,7 @@ Last updated: 2026-12-23 · Status: approved (2026-12-23)
 | T-A. Theme system, Ottoman vs Seljuk | Theme assets, menu before the round, folded words, sides reset on change | 3, 4 | done 2026-12-24, waiting for the user's test |
 | T-B. Teams, Island, Phone, Gold vs Dollar | Four more themes; "Yatırım tavsiyesi değildir" always visible in the last one | 3, 4 | built 2026-12-24, waiting for the user's test |
 | T-C. Tournament, Turkic states, 81 cities | Knockout table with byes, replayed draws, saved to disk, next match on screen | 3 | built 2026-12-24, waiting for the user's test |
-| 5. Presentation | Art, sound, special entrance for big gifts | 1, 3 | not started |
+| 5. Presentation | Art, sound, special entrance for big gifts | 1, 3 | built 2026-12-24, waiting for the user's look (D-015) |
 
 ## Known risks
 - TikFinity field names are unverified. A web search on 2026-12-23 did not find official documentation, so only a real log settles it.
@@ -99,18 +99,26 @@ Last updated: 2026-12-23 · Status: approved (2026-12-23)
 
 ### D-014 (2026-12-24) Tournaments. Status: ordered by the user, details chosen by Claude
 - Context: a knockout table for 81 cities and 8 Turkic states, with byes, replayed draws, saved to disk and the next match on screen.
-- Decision: a tournament is a `Cup` asset (contestants, words, eight looks). Each match gets its own theme, made from its two contestants. Only the draw and the list of winners are stored, in `Tournaments/<cup>.json` in the game's data folder; the previous version stays as `.old`, an unreadable file as `.bad`.
+- Decision: a tournament is a `Cup` asset (contestants, words, eight looks). Each match gets its own theme, made from its two contestants. Only the draw and the list of winners are stored, in `Tournaments/<cup>.json` in the game's data folder; the previous version stays as `.old`, an unreadable file as `.bad`. When the file cannot be read, the game goes on from `.old`, one match earlier.
 - 81 cities: 17 matches in a first stage ("Ön eleme"), then the last 64; 80 matches in all, so it runs over several streams.
 - Cities share units and castles in eight colours. When two alike would meet, the upper side gets the opposite colour.
 - After a champion a new draw follows by itself. The menu (M) shows the matches of the stage and can draw again; the test panel (H) can end a match for either side.
 - Paid units that still wait keep their castle, as with a theme change (D-010), so they may fight for another city in the next match.
 
+### D-015 (2026-12-24) Presentation. Status: ordered by the user for the night, details chosen by Claude
+- Context: guards looked medieval everywhere, texts covered the battle, a tournament had no table, and the game was silent.
+- Decision: every theme and state has its own guards, always grey and faceless, so nobody takes them for a viewer's unit. The 81 cities keep the medieval guard.
+- After a round the winner's giant, the star of the round and the next match are shown; in a tournament the table takes over for the last 4.5 of the 8 seconds. Names are hidden meanwhile.
+- Joins and gifts are listed below the battlefield, the top three as medal plates above them. The more names there are, the wider the area in which units of one viewer share a name, and the smaller the letters. The names on the castles stay free.
+- Names look for a place that covers neither a name nor a unit, all in one size and tinted with their side. In a crowd the names of older units fade, but none is left out. Health bars lie at a unit's feet in the colour of its side.
+- The name of a viewer whose likes repair a castle shows on its health bar, because VISION wants every action to carry a name.
+- Sounds are made by `Tools/Sounds/make.py`, so there are no licences to keep. No music: the streamer picks it, and TikTok can mute music. The volume is in the menu (M).
+- Consequences: rules and numbers did not change, apart from the bug fixes of the same day: a unit pushed past the castle walks back, a fallen castle is not repaired, a gift counts at most 10,000 times.
+
 ## Open work
 - When thousands of different viewers send gifts at once, waits stay long even with merging (D-013), because each of them needs a place on the stage: median 100 s at 200 events a second. Not decided whether that needs more.
-- Guards look medieval in every theme.
 - Let the game raise its own process priority, because other programs on the streamer's PC cost more frames than the game does (see Measurements 2026-12-24). Not decided.
 - On a 1080p display Windows shrinks the 1080x1920 window to 1080x1080, so the stage is only 608x1080 there. Solve it with OBS in milestone 3, because it halves the size of the names.
-- Messages in the middle cover units and names, in every name style. Proposal: milestone 5, with the final layout.
 - Quiet streams (one action every 2 seconds) average 200 seconds and half of the rounds end on the clock. Decide after a real stream shows the true pace.
 - Check on a test stream whether TikTok's own interface covers the text at the bottom.
 
