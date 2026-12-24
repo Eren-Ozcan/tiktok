@@ -141,6 +141,7 @@ namespace MaviKirmizi.Tests
                     {
                         SendOneOfEach();
                         yield return Wait(4f);
+                        AssertInSight("tournament");
                         yield return Capture(matches == 0 ? "cup-states" : "cup-states-final");
                     }
                     string winner = _runner.Theme.top.name;
@@ -292,6 +293,40 @@ namespace MaviKirmizi.Tests
                 yield return Wait(5f);
                 yield return Capture("theme-" + theme.name);
             }
+        }
+
+        // TikTok draws its chips over the top of the stage and the chat over the lower third.
+        [UnityTest, Timeout(120000)]
+        public IEnumerator NothingViewersNeedLiesUnderTikTok()
+        {
+            SendOneOfEach();
+            string[] seconds = { "gifts-blue", "top-three", "gifts-red", "likes" };
+            foreach (string page in seconds)
+            {
+                yield return Wait(page == "gifts-blue" ? 2f : page == "likes" ? 6f : 7f); // in the middle of each page of the row
+                AssertInSight(page);
+                yield return Capture("row-" + page);
+            }
+            _runner.Match.Battle.GiveUp(Team.Red);
+            while (!_runner.Match.InIntermission) yield return null;
+            yield return null;
+            AssertInSight("result");
+        }
+
+        private void AssertInSight(string moment)
+        {
+            int seen = 0;
+            foreach (TMPro.TextMeshPro text in Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None))
+            {
+                if (!text.enabled || text.text == "" || !text.GetComponent<Renderer>().enabled) continue;
+                Bounds b = text.GetComponent<Renderer>().bounds;
+                if (b.size.y == 0f) continue;
+                seen++;
+                float top = Stage.Height / 2f - b.max.y * Stage.PixelsPerUnit, low = Stage.Height / 2f - b.min.y * Stage.PixelsPerUnit;
+                Assert.GreaterOrEqual(top, Stage.SafeTop - 5f, $"{moment}: \"{text.text}\" ({text.name}) lies under the chips");
+                Assert.LessOrEqual(low, Stage.SafeBottom + 5f, $"{moment}: \"{text.text}\" ({text.name}) lies under the chat");
+            }
+            Assert.Greater(seen, 8, moment);
         }
 
         // The same frozen moment drawn with each name style, for the user to choose from.
