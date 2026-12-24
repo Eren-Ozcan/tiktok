@@ -14,5 +14,7 @@ namespace MaviKirmizi
         [Tooltip("Unlit sprite material; the stage has no 2D lights.")]
         public Material spriteMaterial;
         public SoundSet sounds;
+        [Tooltip("Runs the game above ordinary programs, so a busy computer does not slow the stream down. Other programs may get slower.")]
+        public bool raisePriority = true;
     }
 }

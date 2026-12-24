@@ -54,6 +54,7 @@ namespace MaviKirmizi
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = 60;
             }
+            if (ShouldRaisePriority(config, Application.isEditor)) GamePriority.Raise();
             int seed = Environment.TickCount;
             Match = new Match(config.rules, seed);
             Fake = new FakeLiveEventSource(seed + 1);
@@ -78,6 +79,9 @@ namespace MaviKirmizi
             // Tests and measurements have nobody to answer the menu.
             Started = Application.isBatchMode || FrameProbe.StartIfRequested(this);
         }
+
+        /// <summary>Only a build is raised; the editor would take the processor from the developer's other programs.</summary>
+        public static bool ShouldRaisePriority(GameConfig config, bool inEditor) => config.raisePriority && !inEditor;
 
         /// <summary>Starts the first round with this theme, or switches between rounds: at once in the break, otherwise when the round ends.</summary>
         public void SelectTheme(Theme theme)

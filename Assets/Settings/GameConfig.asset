@@ -99,3 +99,4 @@ MonoBehaviour:
   nameStyle: 2
   spriteMaterial: {fileID: 2100000, guid: eae8812ad7d4ae54cbab46fc04d6184f, type: 2}
   sounds: {fileID: 11400000, guid: bbce27f6550dd0b41a6bea5ee4238b7d, type: 2}
+  raisePriority: 1
