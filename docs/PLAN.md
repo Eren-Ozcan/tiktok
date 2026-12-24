@@ -1,5 +1,5 @@
 # Mavi Kırmızı Savaş: Plan
-Last updated: 2026-12-23 · Status: approved (2026-12-23)
+Last updated: 2026-12-24 · Status: approved (2026-12-23)
 
 ## Start
 - Pitch: a two-sided castle siege that the stream's own audience plays through chat, likes and gifts.
@@ -109,18 +109,32 @@ Last updated: 2026-12-23 · Status: approved (2026-12-23)
 - Context: guards looked medieval everywhere, texts covered the battle, a tournament had no table, and the game was silent.
 - Decision: every theme and state has its own guards, always grey and faceless, so nobody takes them for a viewer's unit. The 81 cities keep the medieval guard.
 - After a round the winner's giant, the star of the round and the next match are shown; in a tournament the table takes over for the last 4.5 of the 8 seconds. Names are hidden meanwhile.
-- Joins and gifts are listed below the battlefield, the top three as medal plates above them. The more names there are, the wider the area in which units of one viewer share a name, and the smaller the letters. The names on the castles stay free.
+- The top three stand on medal plates. The more names there are, the wider the area in which units of one viewer share a name, and the smaller the letters. The names on the castles stay free.
 - Names look for a place that covers neither a name nor a unit, all in one size and tinted with their side. In a crowd the names of older units fade, but none is left out. Health bars lie at a unit's feet in the colour of its side.
 - The name of a viewer whose likes repair a castle shows on its health bar, because VISION wants every action to carry a name.
 - Sounds are made by `Tools/Sounds/make.py`, so there are no licences to keep. No music: the streamer picks it, and TikTok can mute music. The volume is in the menu (M).
 - Consequences: rules and numbers did not change, apart from the bug fixes of the same day: a unit pushed past the castle walks back, a fallen castle is not repaired, a gift counts at most 10,000 times.
 
+### D-016 (2026-12-24) The game raises its own priority. Status: decided by the user
+- Context: with the processor at 100% the build held 43 FPS at normal priority and 60 FPS one step above.
+- Decision: a build sets itself to "above normal" at the start and keeps a higher priority somebody already chose. The editor is never raised. `raisePriority` in `GameConfig.asset` turns it off; it is read when the game is built.
+- Consequences: other programs on the streamer's PC, OBS included, can get slower while the processor is full. Check OBS for dropped frames on the test stream.
+
+### D-017 (2026-12-24) Everything viewers need stands above the chat. Status: approved by the user, details chosen by Claude
+- Context: TikTok covers y 34-129 with chips and about 1180-1875 with gifts and comments, so how to join, the lower castle's health and the top three were hidden (docs/tiktok-live-layout.md).
+- Decision: scores and clock in one row at 132-202, how to join at 235, the battle at 268-1200, one switching row at 1206-1274, only scenery below. The three messages are gone, because TikTok shows joins and gifts itself.
+- The switching row runs through the gifts of the lower side (6 s), the top three (8 s), the gifts of the upper side (6 s) and "likes repair your castle" (4 s). In a tournament it starts with the stage and the next match (5 s).
+- A theme's legal notice stands on the join line, the one place that is never covered.
+- During the break a castle that already belongs to the next match shows full health.
+- The rules keep their distances. `Stage.FieldY` alone turns a height of the rules into a drawn one, about a quarter closer.
+- Consequences: crowds are denser and more names cover each other. TikTok's gift banner still covers the left half of the switching row and part of the lower castle for a moment.
+- Measured with the same events before and after (200 a second, about 240 units, single frozen pictures): names without a free place 7 and 0 before, 7 and 13 after (6 and 10 in a second run), of about 200.
+
 ## Open work
 - When thousands of different viewers send gifts at once, waits stay long even with merging (D-013), because each of them needs a place on the stage: median 100 s at 200 events a second. Not decided whether that needs more.
-- Let the game raise its own process priority, because other programs on the streamer's PC cost more frames than the game does (see Measurements 2026-12-24). Not decided.
 - On a 1080p display Windows shrinks the 1080x1920 window to 1080x1080, so the stage is only 608x1080 there. Solve it with OBS in milestone 3, because it halves the size of the names.
 - Quiet streams (one action every 2 seconds) average 200 seconds and half of the rounds end on the clock. Decide after a real stream shows the true pace.
-- Check on a test stream whether TikTok's own interface covers the text at the bottom.
+- Layout for TikTok LIVE (D-017): the positions of TikTok's own controls were measured on pictures. Check them with a phone on a test stream.
 
 ## Measurements
 - 2026-12-24, load on the rules alone (`dotnet run -c Release --project Tools/LoadTest -- [1-5]`), one tick of 1/60 s, processor at 100% with other projects, so single peaks are not reliable. The mix of events is a guess, because no real stream was recorded.
