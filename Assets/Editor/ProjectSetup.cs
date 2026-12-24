@@ -34,6 +34,7 @@ namespace MaviKirmizi.EditorTools
             ThemeAssets.AddMissing(config);
             CupAssets.AddMissing(config);
             SoundAssets.AddMissing(config);
+            UnitAtlases.AddMissing();
             AssetDatabase.SaveAssets();
 
             if (!File.Exists(ScenePath)) CreateScene();
