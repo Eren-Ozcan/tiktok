@@ -67,11 +67,12 @@ namespace MaviKirmizi.Tests
                 overlaps.Add(runner.Names.Overlapping);
             }
             target.Release();
+            long drawCallCount = drawCalls.LastValue, setPassCount = setPasses.LastValue; // a disposed recorder cannot be read
             drawCalls.Dispose();
             setPasses.Dispose();
 
             double P(List<double> l, double p) => l.OrderBy(x => x).ElementAt((int)(l.Count * p));
-            string report = $"PERF {style} units {units.Min()}-{units.Max()} | frame ms median {P(total, .5):0.0} p95 {P(total, .95):0.0} p99 {P(total, .99):0.0} max {total.Max():0.0} | drawing median {P(render, .5):0.0}, rest {P(scripts, .5):0.0} | draw calls {drawCalls.LastValue}, set passes {setPasses.LastValue} | over 16.7 ms: {total.Count(x => x > 16.7)}/{total.Count} | labels {runner.Names.Count}, overlapping {P(overlaps, .5)} | collections {System.GC.CollectionCount(0) - gc}";
+            string report = $"PERF {style} units {units.Min()}-{units.Max()} | frame ms median {P(total, .5):0.0} p95 {P(total, .95):0.0} p99 {P(total, .99):0.0} max {total.Max():0.0} | drawing median {P(render, .5):0.0}, rest {P(scripts, .5):0.0} | draw calls {drawCallCount}, set passes {setPassCount} | over 16.7 ms: {total.Count(x => x > 16.7)}/{total.Count} | labels {runner.Names.Count}, overlapping {P(overlaps, .5)} | collections {System.GC.CollectionCount(0) - gc}";
             Debug.Log(report);
             TestContext.WriteLine("average " + report);
             Assert.Greater(units.Min(), 200);
